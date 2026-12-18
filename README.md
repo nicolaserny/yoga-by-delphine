@@ -1,5 +1,5 @@
 [![Netlify Status](https://api.netlify.com/api/v1/badges/ba16e192-ec1f-4eb7-a751-634ec2312acc/deploy-status)](https://app.netlify.com/sites/yoga-by-delphine/deploys)
-![Node Version](https://img.shields.io/badge/node-22.x-green)
+![Node Version](https://img.shields.io/badge/node-24.x-green)
 ![React Version](https://img.shields.io/badge/react-19-blue)
 ![React Router](https://img.shields.io/badge/react--router-v7-orange)
 ![TypeScript](https://img.shields.io/badge/typescript-5.9-blue)
@@ -61,7 +61,7 @@ app/
 
 Before you begin, ensure you have:
 
-- ✅ Node.js 22.x
+- ✅ Node.js 24.x
 - ✅ pnpm 12.x (package manager)
 - ✅ Shopify partner account
 
