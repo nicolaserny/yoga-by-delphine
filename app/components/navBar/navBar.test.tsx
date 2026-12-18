@@ -33,6 +33,17 @@ describe("NavBar", () => {
     ).toHaveAttribute("href", "/");
   });
 
+  it("renders a decorative underline on every desktop link, fully drawn only on the active one", () => {
+    render(<NavBar />, { path: "/schedule" });
+    const nav = within(screen.getByRole("navigation"));
+
+    const underlineOf = (name: RegExp) =>
+      nav.getByRole("link", { name }).querySelector("span[aria-hidden]");
+
+    expect(underlineOf(/programme/i)).toHaveClass("scale-x-100");
+    expect(underlineOf(/contact/i)).toHaveClass("scale-x-0");
+  });
+
   it("does not show the mobile menu by default", () => {
     render(<NavBar />);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
