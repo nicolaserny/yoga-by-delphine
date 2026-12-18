@@ -32,7 +32,7 @@ const Button = <C extends React.ElementType = "button">({
         "inline-block duration-500 hover:duration-150 focus:outline-hidden",
         {
           "transition-colors": variant === "link",
-          "transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,translate,scale] motion-safe:not-disabled:hover:-translate-y-0.5 motion-safe:not-disabled:active:translate-y-0 motion-safe:not-disabled:active:scale-[0.98]":
+          "transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,translate,scale] active:duration-100 motion-safe:not-disabled:hover:-translate-y-0.5 motion-safe:not-disabled:active:translate-y-0 motion-safe:not-disabled:active:scale-[0.98]":
             variant !== "link",
           "text-sm": size === "small",
           "lg:text-base": size === "small" && responsive,
