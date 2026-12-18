@@ -12,7 +12,7 @@ export type AllShopifyGiftCardData = {
     id: string;
     title: string;
     description: string;
-    variants: ShopifyEdges<{ priceV2: { amount: string }; id: string }>;
+    variants: ShopifyEdges<{ price: { amount: string }; id: string }>;
   }>;
 };
 
@@ -31,7 +31,7 @@ export async function getGiftCardsFromApi(
                       variants(first: 10) {
                         edges {
                           node {
-                            priceV2 {amount}
+                            price {amount}
                             id                 
                           }
                         }
@@ -49,7 +49,7 @@ export async function getGiftCardsFromApi(
         shopifyId: variant.node.id,
         title: card.node.title,
         description: card.node.description,
-        price: parseInt(variant.node.priceV2.amount),
+        price: parseInt(variant.node.price.amount),
       }));
     });
     return giftcards;

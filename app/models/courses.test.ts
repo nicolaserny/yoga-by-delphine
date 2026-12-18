@@ -43,7 +43,7 @@ describe("getCoursesFromApi", () => {
                           {
                             node: {
                               id: "gid://shopify/ProductVariant/999",
-                              priceV2: { amount: "25" },
+                              price: { amount: "25" },
                             },
                           },
                         ],
@@ -82,7 +82,7 @@ describe("getCoursesFromApi", () => {
                           {
                             node: {
                               id: "gid://shopify/ProductVariant/777",
-                              priceV2: { amount: "500" },
+                              price: { amount: "500" },
                             },
                           },
                         ],
