@@ -40,7 +40,7 @@ const MobileMenu: React.FC<{
       transition
       open={isOpen}
       onClose={onDismiss}
-      className="relative z-50 transition duration-300 ease-out data-closed:opacity-0 motion-reduce:transition-none"
+      className="group relative z-50 transition duration-300 ease-out data-closed:opacity-0 motion-reduce:transition-none"
     >
       {/* eslint-disable-next-line jsx-a11y/no-static-element-interactions */}
       <div
@@ -60,7 +60,9 @@ const MobileMenu: React.FC<{
             <MenuIcon open={shown} />
             <span className="sr-only">Menu</span>
           </button>
-          <ul className={`block list-none pt-24`}>
+          <ul
+            className={`block list-none pt-24 transition duration-300 ease-out group-data-closed:-translate-y-3 motion-reduce:transition-none`}
+          >
             <li>
               <NavLink to="/" onDismiss={onDismiss}>
                 Accueil
