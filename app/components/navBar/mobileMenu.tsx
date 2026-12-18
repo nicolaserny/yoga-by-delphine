@@ -22,7 +22,7 @@ const NavLink: React.FC<{
       onClick={onDismiss}
       prefetch="intent"
       className={({ isActive }) =>
-        `relative block p-3 pl-12 text-xl no-underline transition-[translate,background-color] duration-150 hover:bg-gray-100 hover:text-gray-900 active:bg-purple-50 motion-safe:active:translate-x-1 motion-reduce:transition-none ${
+        `relative block p-3 pl-12 text-xl no-underline transition-[translate,background-color] duration-150 hover:bg-gray-100 active:bg-purple-50 motion-safe:active:translate-x-1 motion-reduce:transition-none ${
           isActive
             ? "font-semibold text-purple-700"
             : "font-medium text-gray-800"
@@ -31,12 +31,12 @@ const NavLink: React.FC<{
     >
       {({ isActive }) => (
         <>
-          {isActive && (
-            <span
-              aria-hidden="true"
-              className="absolute top-2 bottom-2 left-6 w-1 origin-top rounded-full bg-purple-600 transition-transform delay-[calc(var(--i)*40ms+100ms)] duration-300 ease-out group-data-closed:scale-y-0 group-data-closed:delay-0 motion-reduce:transition-none"
-            />
-          )}
+          <span
+            aria-hidden="true"
+            className={`absolute top-2 bottom-2 left-6 w-1 origin-top rounded-full bg-purple-600 transition-transform delay-[calc(var(--i)*40ms+100ms)] duration-300 ease-out group-data-closed:delay-0 motion-reduce:transition-none ${
+              isActive ? "scale-y-100 group-data-closed:scale-y-0" : "scale-y-0"
+            }`}
+          />
           {children}
         </>
       )}
