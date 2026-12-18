@@ -2,6 +2,9 @@
 command = "pnpm run build && pnpm run lint && pnpm run typecheck && pnpm run test:coverage"
 publish = "build/client"
 
+[build.environment]
+NODE_VERSION = "24"
+
 [dev]
 command = "pnpm run dev"
 framework = "vite"

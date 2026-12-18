@@ -26,7 +26,7 @@
 - **React Router v7** with React 19, TypeScript, Tailwind CSS v4
 - **Deployment**: Netlify with edge functions
 - **State**: React hooks (useState, useEffect), no external state management
-- **Node.js**: Version 22.x required
+- **Node.js**: Version 24.x required
 
 ## Agent skills
 
