@@ -1,0 +1,26 @@
+diff --git a/dist/development/lib/server-runtime/server.js b/dist/development/lib/server-runtime/server.js
+index a43ad5e..7f42821 100644
+--- a/dist/development/lib/server-runtime/server.js
++++ b/dist/development/lib/server-runtime/server.js
+@@ -193,7 +193,7 @@ async function handleManifestRequest(build, staticHandler, url) {
+ 		headers: { "X-Remix-Reload-Document": "true" }
+ 	});
+ 	let patches = {};
+-	let headers = { "Cache-Control": "public, max-age=31536000, immutable" };
++	let headers = { "Cache-Control": "public, max-age=0, must-revalidate", "CDN-Cache-Control": "public, max-age=31536000", "Netlify-Vary": "query" };
+ 	if (url.searchParams.has("paths")) {
+ 		let pathParam = url.searchParams.get("paths") || "";
+ 		let paths = new Set(pathParam.split(",").filter(Boolean).map((path) => path.startsWith("/") ? path : `/${path}`));
+diff --git a/dist/production/lib/server-runtime/server.js b/dist/production/lib/server-runtime/server.js
+index a43ad5e..7f42821 100644
+--- a/dist/production/lib/server-runtime/server.js
++++ b/dist/production/lib/server-runtime/server.js
+@@ -193,7 +193,7 @@ async function handleManifestRequest(build, staticHandler, url) {
+ 		headers: { "X-Remix-Reload-Document": "true" }
+ 	});
+ 	let patches = {};
+-	let headers = { "Cache-Control": "public, max-age=31536000, immutable" };
++	let headers = { "Cache-Control": "public, max-age=0, must-revalidate", "CDN-Cache-Control": "public, max-age=31536000", "Netlify-Vary": "query" };
+ 	if (url.searchParams.has("paths")) {
+ 		let pathParam = url.searchParams.get("paths") || "";
+ 		let paths = new Set(pathParam.split(",").filter(Boolean).map((path) => path.startsWith("/") ? path : `/${path}`));
