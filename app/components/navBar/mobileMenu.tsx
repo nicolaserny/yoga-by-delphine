@@ -1,22 +1,47 @@
 import { Dialog, DialogPanel } from "@headlessui/react";
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router";
+import { Link, NavLink as NavLinkBase } from "react-router";
 import Button from "../button";
 import MenuIcon from "./menuIcon";
+
+// Each row slides in from the left, one after the other on enter. On leave the
+// delay is reset so the whole list fades together: the burger blur timer in
+// navBar.tsx assumes the leave transition is done within 350ms.
+const itemClassName =
+  "transition duration-200 ease-out delay-[calc(var(--i)*40ms)] group-data-closed:delay-0 group-data-closed:opacity-0 motion-safe:group-data-closed:-translate-x-4 motion-reduce:transition-none";
 
 const NavLink: React.FC<{
   children: React.ReactNode;
   to: string;
+  index: number;
   onDismiss: () => void;
-}> = ({ children, to, onDismiss }) => (
-  <Link
-    to={to}
-    className={`block p-3 pl-12 text-xl font-medium text-gray-800 no-underline hover:bg-gray-100 hover:text-gray-900`}
-    onClick={onDismiss}
-    prefetch="intent"
-  >
-    {children}
-  </Link>
+}> = ({ children, to, index, onDismiss }) => (
+  <li className={itemClassName} style={{ "--i": index } as React.CSSProperties}>
+    <NavLinkBase
+      to={to}
+      onClick={onDismiss}
+      prefetch="intent"
+      className={({ isActive }) =>
+        `relative block p-3 pl-12 text-xl no-underline transition-[translate,background-color] duration-150 hover:bg-gray-100 hover:text-gray-900 active:bg-purple-50 motion-safe:active:translate-x-1 motion-reduce:transition-none ${
+          isActive
+            ? "font-semibold text-purple-700"
+            : "font-medium text-gray-800"
+        }`
+      }
+    >
+      {({ isActive }) => (
+        <>
+          {isActive && (
+            <span
+              aria-hidden="true"
+              className="absolute top-2 bottom-2 left-6 w-1 origin-top rounded-full bg-purple-600 transition-transform delay-[calc(var(--i)*40ms+100ms)] duration-300 ease-out group-data-closed:scale-y-0 group-data-closed:delay-0 motion-reduce:transition-none"
+            />
+          )}
+          {children}
+        </>
+      )}
+    </NavLinkBase>
+  </li>
 );
 
 const MobileMenu: React.FC<{
@@ -60,40 +85,35 @@ const MobileMenu: React.FC<{
             <MenuIcon open={shown} />
             <span className="sr-only">Menu</span>
           </button>
-          <ul
-            className={`block list-none pt-24 transition duration-300 ease-out group-data-closed:-translate-y-3 motion-reduce:transition-none`}
+          <span
+            aria-hidden="true"
+            className="fixed top-7 left-8 font-sans text-xl font-semibold text-gray-800 transition duration-300 ease-out group-data-closed:opacity-0 motion-reduce:transition-none lg:top-12 lg:left-[5rem] lg:text-2xl"
           >
-            <li>
-              <NavLink to="/" onDismiss={onDismiss}>
-                Accueil
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/schedule" onDismiss={onDismiss}>
-                Programme
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/gift-cards" onDismiss={onDismiss}>
-                Cartes-cadeaux
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/videos" onDismiss={onDismiss}>
-                Vidéos
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/about" onDismiss={onDismiss}>
-                A propos
-              </NavLink>
-            </li>
-            <li>
-              <NavLink to="/contact" onDismiss={onDismiss}>
-                Contact
-              </NavLink>
-            </li>
-            <li>
+            Yoga <span className="text-purple-600">by</span> Delphine
+          </span>
+          <ul className="block list-none pt-24">
+            <NavLink to="/" index={0} onDismiss={onDismiss}>
+              Accueil
+            </NavLink>
+            <NavLink to="/schedule" index={1} onDismiss={onDismiss}>
+              Programme
+            </NavLink>
+            <NavLink to="/gift-cards" index={2} onDismiss={onDismiss}>
+              Cartes-cadeaux
+            </NavLink>
+            <NavLink to="/videos" index={3} onDismiss={onDismiss}>
+              Vidéos
+            </NavLink>
+            <NavLink to="/about" index={4} onDismiss={onDismiss}>
+              A propos
+            </NavLink>
+            <NavLink to="/contact" index={5} onDismiss={onDismiss}>
+              Contact
+            </NavLink>
+            <li
+              className={`${itemClassName} motion-safe:group-data-closed:scale-95`}
+              style={{ "--i": 6 } as React.CSSProperties}
+            >
               <Button
                 as={Link}
                 variant="outline"

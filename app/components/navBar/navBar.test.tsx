@@ -65,6 +65,21 @@ describe("NavBar", () => {
     );
   });
 
+  it("marks the current page in the mobile menu", async () => {
+    const user = userEvent.setup();
+    render(<NavBar />, { path: "/schedule" });
+    await user.click(screen.getByRole("button", { name: /menu/i }));
+
+    const dialog = within(await screen.findByRole("dialog"));
+    expect(dialog.getByRole("link", { name: /programme/i })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(dialog.getByRole("link", { name: /contact/i })).not.toHaveAttribute(
+      "aria-current",
+    );
+  });
+
   it("dismisses the mobile menu when a menu link is clicked", async () => {
     const user = userEvent.setup();
     render(<NavBar />);
