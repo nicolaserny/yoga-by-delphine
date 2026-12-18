@@ -29,10 +29,10 @@ const Button = <C extends React.ElementType = "button">({
       {...props}
       className={clsx(
         className,
-        "inline-block duration-500 hover:duration-150 focus:outline-hidden focus-visible:duration-150",
+        "inline-block duration-500 hover:duration-150 focus:outline-hidden",
         {
           "transition-colors": variant === "link",
-          "transition motion-safe:not-disabled:hover:-translate-y-0.5 motion-safe:not-disabled:active:translate-y-0 motion-safe:not-disabled:active:scale-[0.98]":
+          "transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,translate,scale] motion-safe:not-disabled:hover:-translate-y-0.5 motion-safe:not-disabled:active:translate-y-0 motion-safe:not-disabled:active:scale-[0.98]":
             variant !== "link",
           "text-sm": size === "small",
           "lg:text-base": size === "small" && responsive,
