@@ -15,7 +15,7 @@ export const coursesShopifyResponse: { data: AllShopifyCourseData } = {
                 {
                   node: {
                     id: "gid://shopify/ProductVariant/456",
-                    priceV2: { amount: "25" },
+                    price: { amount: "25" },
                   },
                 },
               ],
@@ -33,7 +33,7 @@ export const coursesShopifyResponse: { data: AllShopifyCourseData } = {
                 {
                   node: {
                     id: "gid://shopify/ProductVariant/457",
-                    priceV2: { amount: "30" },
+                    price: { amount: "30" },
                   },
                 },
               ],
@@ -51,7 +51,7 @@ export const coursesShopifyResponse: { data: AllShopifyCourseData } = {
                 {
                   node: {
                     id: "gid://shopify/ProductVariant/458",
-                    priceV2: { amount: "80" },
+                    price: { amount: "80" },
                   },
                 },
               ],

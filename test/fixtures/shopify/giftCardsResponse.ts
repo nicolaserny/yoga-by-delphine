@@ -14,19 +14,19 @@ export const giftCardsShopifyResponse: { data: AllShopifyGiftCardData } = {
                 {
                   node: {
                     id: "gid://shopify/ProductVariant/201",
-                    priceV2: { amount: "25" },
+                    price: { amount: "25" },
                   },
                 },
                 {
                   node: {
                     id: "gid://shopify/ProductVariant/202",
-                    priceV2: { amount: "50" },
+                    price: { amount: "50" },
                   },
                 },
                 {
                   node: {
                     id: "gid://shopify/ProductVariant/203",
-                    priceV2: { amount: "100" },
+                    price: { amount: "100" },
                   },
                 },
               ],

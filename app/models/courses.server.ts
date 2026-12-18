@@ -24,7 +24,7 @@ type ShopifyProduct = {
   title: string;
   description: string;
   productType: string;
-  variants: ShopifyEdges<{ priceV2: { amount: string }; id: string }>;
+  variants: ShopifyEdges<{ price: { amount: string }; id: string }>;
 };
 
 export type AllShopifyCourseData = {
@@ -50,7 +50,7 @@ function createSubscription(
       duration: undefined,
       description: product.description,
       datetime: datetimeString,
-      price: parseInt(product.variants.edges[0].node.priceV2.amount),
+      price: parseInt(product.variants.edges[0].node.price.amount),
       category: product.productType,
       shopifyId: product.variants.edges[0].node.id,
     } as YogaProduct;
@@ -70,7 +70,7 @@ function createCard(
     duration: undefined,
     description: product.description,
     datetime: datetimeString,
-    price: parseInt(product.variants.edges[0].node.priceV2.amount),
+    price: parseInt(product.variants.edges[0].node.price.amount),
     category: product.productType,
     shopifyId: product.variants.edges[0].node.id,
   } as YogaProduct;
@@ -95,7 +95,7 @@ function createRegularCourse(
     duration,
     description,
     datetime: datetimeString,
-    price: parseInt(product.variants.edges[0].node.priceV2.amount),
+    price: parseInt(product.variants.edges[0].node.price.amount),
     category: product.productType,
     shopifyId: product.variants.edges[0].node.id,
   } as YogaProduct;
@@ -134,7 +134,7 @@ export async function getCoursesFromApi(
                       variants(first: 3) {
                         edges {
                           node {
-                            priceV2 {amount}
+                            price {amount}
                             id                 
                           }
                         }
