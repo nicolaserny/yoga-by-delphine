@@ -1,4 +1,3 @@
-import fetch from "@remix-run/web-fetch";
 import * as dotenv from "dotenv";
 import invariant from "tiny-invariant";
 
