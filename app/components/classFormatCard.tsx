@@ -22,7 +22,7 @@ const ClassFormatCard = ({
   buttonHref,
 }: ClassFormatCardProps) => {
   return (
-    <article className="flex flex-col rounded-xl bg-white p-6 shadow-lg md:p-8">
+    <article className="flex flex-col rounded-xl bg-white p-6 shadow-lg transition-[translate,box-shadow] duration-300 ease-out hover:shadow-xl motion-safe:hover:-translate-y-1 md:p-8">
       {/* Header */}
       <div className="mb-6">
         <h3 className="font-sans text-xl font-semibold text-gray-900 md:text-2xl lg:text-[30px]">

@@ -12,15 +12,23 @@ const StyledNavLink: React.FC<{ to: string; children: React.ReactNode }> = ({
     <NavLink
       to={to}
       className={({ isActive }) =>
-        `mr-4 mb-3 p-1 font-sans text-xl lg:mb-0 lg:text-lg xl:mr-6 ${
-          isActive
-            ? "relative font-semibold after:absolute after:bottom-[3px] after:left-[4px] after:m-0 after:block after:h-[2px] after:w-[calc(100%_-_0.5rem)] after:bg-purple-600 after:content-[''] hover:text-gray-800"
-            : "font-medium hover:text-gray-900"
-        } text-gray-800 no-underline`
+        `group relative mr-4 mb-3 p-1 font-sans text-xl text-gray-800 no-underline focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 lg:mb-0 lg:text-lg xl:mr-6 ${
+          isActive ? "font-semibold" : "font-medium hover:text-gray-900"
+        }`
       }
       prefetch="intent"
     >
-      {children}
+      {({ isActive }) => (
+        <>
+          {children}
+          <span
+            aria-hidden="true"
+            className={`absolute bottom-[3px] left-[4px] block h-[2px] w-[calc(100%_-_0.5rem)] origin-left bg-purple-600 transition-transform duration-300 ease-out group-hover:scale-x-100 group-focus-visible:scale-x-100 motion-reduce:transition-none ${
+              isActive ? "scale-x-100" : "scale-x-0"
+            }`}
+          />
+        </>
+      )}
     </NavLink>
   );
 };
