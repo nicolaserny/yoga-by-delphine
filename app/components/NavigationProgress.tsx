@@ -1,9 +1,26 @@
+import { useEffect, useState } from "react";
 import { useNavigation } from "react-router";
 
 function NavigationProgress() {
   const navigation = useNavigation();
+  // When the user comes back from an external page (e.g. Shopify checkout), the
+  // browser may restore this page from the bfcache with the router frozen in a
+  // "submitting" state. We remember that stale navigation and ignore it.
+  const [staleNavigation, setStaleNavigation] = useState<ReturnType<
+    typeof useNavigation
+  > | null>(null);
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setStaleNavigation(navigation);
+      }
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, [navigation]);
   const isNavigating =
-    navigation.state === "loading" || navigation.state === "submitting";
+    navigation !== staleNavigation &&
+    (navigation.state === "loading" || navigation.state === "submitting");
 
   if (!isNavigating) {
     return null;
