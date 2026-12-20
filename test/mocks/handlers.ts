@@ -1,8 +1,25 @@
 import { http, HttpResponse } from "msw";
 import { coursesShopifyResponse } from "~/../test/fixtures/shopify/coursesResponse";
 import { giftCardsShopifyResponse } from "~/../test/fixtures/shopify/giftCardsResponse";
+import {
+  channelFeedXml,
+  shortPracticesFeedXml,
+} from "~/../test/fixtures/youtube/feeds";
+
+const YOUTUBE_FEED_URL = "https://www.youtube.com/feeds/videos.xml";
 
 export const handlers = [
+  // YouTube RSS feeds, routed by query string (channel or playlist)
+  http.get(YOUTUBE_FEED_URL, ({ request }) => {
+    const params = new URL(request.url).searchParams;
+    if (params.has("channel_id")) {
+      return HttpResponse.xml(channelFeedXml);
+    }
+    if (params.has("playlist_id")) {
+      return HttpResponse.xml(shortPracticesFeedXml);
+    }
+    return new HttpResponse(null, { status: 404 });
+  }),
   // Netlify form submissions are posted to a static file (see contact route)
   http.post(
     "*/favicon-32x32.png",
@@ -63,6 +80,7 @@ export const handlers = [
 ];
 
 export const errorHandlers = [
+  http.get(YOUTUBE_FEED_URL, () => new HttpResponse(null, { status: 500 })),
   http.post("https://:shopName.myshopify.com/api/:version/graphql.json", () => {
     return HttpResponse.json({
       errors: [{ message: "Internal server error" }],
