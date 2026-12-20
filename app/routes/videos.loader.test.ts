@@ -79,4 +79,19 @@ describe("videos loader", () => {
       CDN_CACHE_CONTROL_ON_ERROR,
     );
   });
+
+  it("treats an empty feed as a failure so it is not cached for long", async () => {
+    server.use(
+      http.get("https://www.youtube.com/feeds/videos.xml", () =>
+        HttpResponse.xml("<feed></feed>"),
+      ),
+    );
+
+    const result = await callLoader();
+
+    expect(result.data).toEqual({ latest: [], short: [], complete: false });
+    expect(routeHeaders(result).get("Netlify-CDN-Cache-Control")).toBe(
+      CDN_CACHE_CONTROL_ON_ERROR,
+    );
+  });
 });

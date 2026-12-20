@@ -1,8 +1,5 @@
 export const YOUTUBE_CHANNEL_ID = "UCpigWxuLqYqz0fGZnLJXilg";
 export const SHORT_PRACTICES_PLAYLIST_ID = "PLrA1rpsBgiV5jBr5Pu7jk46eAwePas0fm";
-export const YOUTUBE_CHANNEL_URL =
-  "https://www.youtube.com/@delphineleblancyoga";
-
 const FEED_BASE_URL = "https://www.youtube.com/feeds/videos.xml";
 const FEED_TIMEOUT_MS = 5000;
 
@@ -40,7 +37,9 @@ function decodeXml(value: string): string {
           entity[1].toLowerCase() === "x"
             ? parseInt(entity.slice(2), 16)
             : parseInt(entity.slice(1), 10);
-        return Number.isNaN(code) ? match : String.fromCodePoint(code);
+        return Number.isNaN(code) || code > 0x10ffff
+          ? match
+          : String.fromCodePoint(code);
       }
       return XML_ENTITIES[entity] ?? match;
     },
@@ -145,7 +144,14 @@ async function fetchFeed(query: string): Promise<Array<YoutubeVideo> | null> {
       console.error(`YouTube feed ${query} answered ${response.status}`);
       return null;
     }
-    return parseFeed(await response.text());
+    const videos = parseFeed(await response.text());
+    // An empty feed is never expected here (consent page, truncated body…):
+    // treat it as a failure so it is not cached for long.
+    if (videos.length === 0) {
+      console.error(`YouTube feed ${query} has no videos`);
+      return null;
+    }
+    return videos;
   } catch (error) {
     console.error(`YouTube feed ${query} failed`, error);
     return null;

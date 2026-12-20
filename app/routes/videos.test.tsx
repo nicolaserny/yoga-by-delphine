@@ -90,6 +90,13 @@ describe("VideosRoute", () => {
     const shortTab = screen.getByRole("tab", { name: "Séances courtes" });
     expect(shortTab).toHaveFocus();
     expect(shortTab).toHaveAttribute("aria-selected", "true");
+
+    await user.keyboard("{Home}");
+    expect(latestTab).toHaveFocus();
+    expect(latestTab).toHaveAttribute("aria-selected", "true");
+
+    await user.keyboard("{End}");
+    expect(shortTab).toHaveFocus();
   });
 
   it("invites visitors to book a live class", async () => {

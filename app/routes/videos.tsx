@@ -1,5 +1,5 @@
 import clsx from "clsx";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import {
   type HeadersFunction,
   type MetaFunction,
@@ -135,6 +135,12 @@ function Player({
 function ShareButton({ video }: { video: YoutubeVideo }) {
   const [copied, setCopied] = useState(false);
 
+  useEffect(() => {
+    if (!copied) return;
+    const timer = setTimeout(() => setCopied(false), 2500);
+    return () => clearTimeout(timer);
+  }, [copied]);
+
   const share = async () => {
     const url = getWatchUrl(video.id);
     try {
@@ -144,7 +150,6 @@ function ShareButton({ video }: { video: YoutubeVideo }) {
       }
       await navigator.clipboard.writeText(url);
       setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
     } catch {
       // The visitor closed the share sheet, or the clipboard is unavailable.
     }
@@ -182,9 +187,12 @@ function VideosRoute() {
   const tabRefs = useRef<Partial<Record<TabId, HTMLButtonElement | null>>>({});
   const baseId = useId();
 
-  const current = [...lists.latest, ...lists.short].find(
-    (video) => video.id === currentId,
-  );
+  // Fall back to the newest video when the selection is gone, e.g. after a
+  // revalidation that brought new data (or the first data after an error).
+  const current =
+    [...lists.latest, ...lists.short].find((video) => video.id === currentId) ??
+    lists.latest[0] ??
+    lists.short[0];
   const visible = lists[tab];
 
   const select = (video: YoutubeVideo) => {
@@ -206,11 +214,16 @@ function VideosRoute() {
   };
 
   const onTabKeyDown = (event: React.KeyboardEvent, index: number) => {
-    const offset =
-      event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-    if (!offset) return;
+    const targets: Record<string, number> = {
+      ArrowRight: (index + 1) % tabs.length,
+      ArrowLeft: (index - 1 + tabs.length) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    };
+    const target = targets[event.key];
+    if (target === undefined) return;
     event.preventDefault();
-    const next = tabs[(index + offset + tabs.length) % tabs.length].id;
+    const next = tabs[target].id;
     setTab(next);
     tabRefs.current[next]?.focus();
   };
@@ -246,7 +259,7 @@ function VideosRoute() {
                 ) : null}
               </div>
               <div className="flex gap-2">
-                <ShareButton video={current} />
+                <ShareButton key={current.id} video={current} />
                 <a
                   href={getWatchUrl(current.id)}
                   target="_blank"
