@@ -198,7 +198,7 @@ function VideosRoute() {
   const select = (video: YoutubeVideo) => {
     setCurrentId(video.id);
     setPlaying(false);
-    // On small screens the player sits above the list: bring it back in view.
+    // The player sits above the videos: bring it back in view.
     requestAnimationFrame(() => {
       const button = playButtonRef.current;
       if (!button) return;
@@ -206,7 +206,7 @@ function VideosRoute() {
         "(prefers-reduced-motion: reduce)",
       ).matches;
       button.scrollIntoView({
-        block: "nearest",
+        block: "start",
         behavior: reduceMotion ? "auto" : "smooth",
       });
       button.focus({ preventScroll: true });
@@ -233,22 +233,22 @@ function VideosRoute() {
       <PageTitle>Cours de yoga en vidéo</PageTitle>
 
       {current ? (
-        <div className="mt-6 flex flex-col gap-8 lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
-          {/* On desktop the playlist is exactly as tall as the player column
-              and scrolls inside (h-0 + min-h-full in a grid row), so a long
-              list leaves no empty space under the video. */}
-          <section
-            aria-label="Vidéo en cours"
-            className="flex min-w-0 flex-col gap-5"
-          >
-            <Player
-              video={current}
-              playing={playing}
-              onPlay={() => setPlaying(true)}
-              playButtonRef={playButtonRef}
-            />
-            <div className="flex flex-wrap items-start justify-between gap-4">
-              <div className="flex min-w-0 flex-[1_1_320px] flex-col gap-1.5">
+        <>
+          <div className="mt-6 flex flex-col gap-6 lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
+            <div className="min-w-0 lg:self-start">
+              <Player
+                video={current}
+                playing={playing}
+                onPlay={() => setPlaying(true)}
+                playButtonRef={playButtonRef}
+              />
+            </div>
+
+            <section
+              aria-label="Vidéo en cours"
+              className="flex min-w-0 flex-col gap-4 rounded-2xl bg-white p-5 shadow-sm lg:p-6"
+            >
+              <div className="flex flex-col gap-1.5">
                 <p className="text-sm font-bold tracking-wider text-purple-700 uppercase">
                   <VideoMeta video={current} />
                 </p>
@@ -275,17 +275,33 @@ function VideosRoute() {
                   </svg>
                 </a>
               </div>
-            </div>
-          </section>
+              <div className="mt-auto flex flex-col items-start gap-3 border-t border-gray-100 pt-4">
+                <p className="text-sm leading-relaxed text-gray-800">
+                  Deux nouvelles séances environ chaque semaine.
+                </p>
+                <Button
+                  variant="solid"
+                  colorScheme="purple"
+                  size="small"
+                  as="a"
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  href={YOUTUBE_CHANNEL_URL}
+                >
+                  S'abonner sur YouTube
+                </Button>
+              </div>
+            </section>
+          </div>
 
-          <aside
-            aria-label="Liste de lecture"
-            className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white shadow-sm lg:h-0 lg:min-h-[max(100%,32rem)]"
+          <section
+            aria-label="Toutes les vidéos"
+            className="mt-10 flex flex-col gap-5 lg:mt-12"
           >
             <div
               role="tablist"
               aria-label="Listes de vidéos"
-              className="flex gap-1 border-b border-gray-100 p-2"
+              className="flex flex-wrap gap-2"
             >
               {tabs.map((item, index) => {
                 const selected = item.id === tab;
@@ -304,10 +320,10 @@ function VideosRoute() {
                     onClick={() => setTab(item.id)}
                     onKeyDown={(event) => onTabKeyDown(event, index)}
                     className={clsx(
-                      "min-h-11 flex-1 rounded-lg px-2 text-sm font-semibold transition-colors focus-visible:ring-3 focus-visible:ring-purple-300 focus-visible:outline-hidden",
+                      "min-h-11 rounded-full border px-4 text-sm font-semibold transition-colors focus-visible:ring-3 focus-visible:ring-purple-300 focus-visible:outline-hidden md:px-5 md:text-base",
                       selected
-                        ? "bg-purple-100 text-purple-900"
-                        : "text-gray-700 hover:bg-gray-100",
+                        ? "border-purple-600 bg-purple-600 text-white"
+                        : "border-gray-200 bg-white text-gray-800 hover:bg-gray-100",
                     )}
                   >
                     {item.label}
@@ -317,89 +333,66 @@ function VideosRoute() {
             </div>
 
             <div
-              // Remount per tab so the scrollable list starts at the top.
-              key={tab}
               role="tabpanel"
               id={`${baseId}-panel`}
               aria-labelledby={`${baseId}-tab-${tab}`}
-              className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain"
             >
               {visible.length > 0 ? (
-                <>
-                  <ol className="flex flex-col gap-0.5 p-2">
-                    {visible.map((video) => {
-                      const isCurrent = video.id === current.id;
-                      return (
-                        <li key={video.id}>
-                          <button
-                            type="button"
-                            onClick={() => select(video)}
-                            aria-current={isCurrent ? "true" : undefined}
+                // A compact list on phones, a grid of cards from tablets up.
+                <ol className="flex flex-col gap-2 sm:grid sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))] sm:gap-x-6 sm:gap-y-8">
+                  {visible.map((video) => {
+                    const isCurrent = video.id === current.id;
+                    return (
+                      <li key={video.id}>
+                        <button
+                          type="button"
+                          onClick={() => select(video)}
+                          aria-current={isCurrent ? "true" : undefined}
+                          className="group grid w-full grid-cols-[120px_minmax(0,1fr)] items-center gap-3 rounded-xl p-1 text-left focus-visible:ring-3 focus-visible:ring-purple-300 focus-visible:outline-hidden sm:flex sm:flex-col sm:items-stretch sm:p-0"
+                        >
+                          <span
                             className={clsx(
-                              "grid w-full grid-cols-[120px_minmax(0,1fr)] items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-purple-300 focus-visible:outline-hidden",
-                              isCurrent && "bg-gray-100",
+                              "relative block aspect-[16/9] overflow-hidden rounded-md bg-gray-200 sm:rounded-xl",
+                              isCurrent &&
+                                "ring-offset-light ring-3 ring-purple-600 ring-offset-2",
                             )}
                           >
-                            <span className="relative block aspect-[16/9] overflow-hidden rounded-md bg-gray-200">
-                              <img
-                                src={video.thumbnailUrl}
-                                alt=""
-                                width={480}
-                                height={360}
-                                loading="lazy"
-                                className="h-full w-full object-cover"
-                              />
-                              {isCurrent ? (
-                                <span className="absolute inset-0 flex items-center justify-center bg-purple-700/80 text-[11px] font-bold tracking-wider text-white uppercase">
-                                  En lecture
-                                </span>
-                              ) : null}
-                            </span>
-                            <span className="flex min-w-0 flex-col gap-1">
-                              <span className="text-base leading-snug font-semibold text-gray-900">
-                                {video.title}
+                            <img
+                              src={video.thumbnailUrl}
+                              alt=""
+                              width={480}
+                              height={360}
+                              loading="lazy"
+                              className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                            />
+                            {isCurrent ? (
+                              <span className="absolute inset-0 flex items-center justify-center bg-purple-700/80 text-[11px] font-bold tracking-wider text-white uppercase sm:text-xs">
+                                En lecture
                               </span>
-                              <span className="text-sm text-gray-700">
-                                <VideoMeta video={video} />
-                              </span>
+                            ) : null}
+                          </span>
+                          <span className="flex min-w-0 flex-col gap-1">
+                            <span className="text-base leading-snug font-semibold text-gray-900 group-hover:text-purple-700">
+                              {video.title}
                             </span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                  {/* Hints that the list scrolls on desktop. */}
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none sticky bottom-0 -mt-10 hidden h-10 bg-linear-to-t from-white to-transparent lg:block"
-                  />
-                </>
+                            <span className="text-sm text-gray-700">
+                              <VideoMeta video={video} />
+                            </span>
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
               ) : (
-                <p className="p-5 text-sm leading-relaxed text-gray-800">
+                <p className="rounded-2xl bg-white p-5 text-sm leading-relaxed text-gray-800 shadow-sm">
                   Cette liste est momentanément indisponible. Retrouvez toutes
                   les séances sur ma chaîne YouTube.
                 </p>
               )}
             </div>
-
-            <div className="flex flex-col items-start gap-3 border-t border-gray-100 px-5 pt-4 pb-5">
-              <p className="text-sm leading-relaxed text-gray-800">
-                Deux nouvelles séances environ chaque semaine.
-              </p>
-              <Button
-                variant="solid"
-                colorScheme="purple"
-                size="small"
-                as="a"
-                target="_blank"
-                rel="noreferrer noopener"
-                href={YOUTUBE_CHANNEL_URL}
-              >
-                S'abonner sur YouTube
-              </Button>
-            </div>
-          </aside>
-        </div>
+          </section>
+        </>
       ) : (
         <div className="mt-8 flex flex-col items-start gap-4 rounded-2xl bg-white p-8 shadow-sm">
           <p className="text-base leading-relaxed text-gray-800">

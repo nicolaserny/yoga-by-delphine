@@ -43,8 +43,8 @@ describe("VideosRoute", () => {
     const user = userEvent.setup();
     renderVideos();
 
-    const playlist = await screen.findByRole("complementary", {
-      name: "Liste de lecture",
+    const playlist = await screen.findByRole("region", {
+      name: "Toutes les vidéos",
     });
     await user.click(
       within(playlist).getByRole("button", { name: /on s'envole & respire/i }),
