@@ -233,10 +233,13 @@ function VideosRoute() {
       <PageTitle>Cours de yoga en vidéo</PageTitle>
 
       {current ? (
-        <div className="mt-6 flex flex-wrap items-start gap-8 lg:mt-8">
+        <div className="mt-6 flex flex-col gap-8 lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[minmax(0,1fr)_380px]">
+          {/* On desktop the playlist is exactly as tall as the player column
+              and scrolls inside (h-0 + min-h-full in a grid row), so a long
+              list leaves no empty space under the video. */}
           <section
             aria-label="Vidéo en cours"
-            className="flex min-w-0 flex-[999_1_560px] flex-col gap-5"
+            className="flex min-w-0 flex-col gap-5"
           >
             <Player
               video={current}
@@ -277,7 +280,7 @@ function VideosRoute() {
 
           <aside
             aria-label="Liste de lecture"
-            className="flex min-w-0 flex-[1_1_340px] flex-col overflow-hidden rounded-2xl bg-white shadow-sm"
+            className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-white shadow-sm lg:h-0 lg:min-h-[max(100%,32rem)]"
           >
             <div
               role="tablist"
@@ -314,53 +317,63 @@ function VideosRoute() {
             </div>
 
             <div
+              // Remount per tab so the scrollable list starts at the top.
+              key={tab}
               role="tabpanel"
               id={`${baseId}-panel`}
               aria-labelledby={`${baseId}-tab-${tab}`}
+              className="lg:min-h-0 lg:flex-1 lg:overflow-y-auto lg:overscroll-contain"
             >
               {visible.length > 0 ? (
-                <ol className="flex flex-col gap-0.5 p-2">
-                  {visible.map((video) => {
-                    const isCurrent = video.id === current.id;
-                    return (
-                      <li key={video.id}>
-                        <button
-                          type="button"
-                          onClick={() => select(video)}
-                          aria-current={isCurrent ? "true" : undefined}
-                          className={clsx(
-                            "grid w-full grid-cols-[120px_minmax(0,1fr)] items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-purple-300 focus-visible:outline-hidden",
-                            isCurrent && "bg-gray-100",
-                          )}
-                        >
-                          <span className="relative block aspect-[16/9] overflow-hidden rounded-md bg-gray-200">
-                            <img
-                              src={video.thumbnailUrl}
-                              alt=""
-                              width={480}
-                              height={360}
-                              loading="lazy"
-                              className="h-full w-full object-cover"
-                            />
-                            {isCurrent ? (
-                              <span className="absolute inset-0 flex items-center justify-center bg-purple-700/80 text-[11px] font-bold tracking-wider text-white uppercase">
-                                En lecture
+                <>
+                  <ol className="flex flex-col gap-0.5 p-2">
+                    {visible.map((video) => {
+                      const isCurrent = video.id === current.id;
+                      return (
+                        <li key={video.id}>
+                          <button
+                            type="button"
+                            onClick={() => select(video)}
+                            aria-current={isCurrent ? "true" : undefined}
+                            className={clsx(
+                              "grid w-full grid-cols-[120px_minmax(0,1fr)] items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-gray-100 focus-visible:ring-3 focus-visible:ring-purple-300 focus-visible:outline-hidden",
+                              isCurrent && "bg-gray-100",
+                            )}
+                          >
+                            <span className="relative block aspect-[16/9] overflow-hidden rounded-md bg-gray-200">
+                              <img
+                                src={video.thumbnailUrl}
+                                alt=""
+                                width={480}
+                                height={360}
+                                loading="lazy"
+                                className="h-full w-full object-cover"
+                              />
+                              {isCurrent ? (
+                                <span className="absolute inset-0 flex items-center justify-center bg-purple-700/80 text-[11px] font-bold tracking-wider text-white uppercase">
+                                  En lecture
+                                </span>
+                              ) : null}
+                            </span>
+                            <span className="flex min-w-0 flex-col gap-1">
+                              <span className="text-base leading-snug font-semibold text-gray-900">
+                                {video.title}
                               </span>
-                            ) : null}
-                          </span>
-                          <span className="flex min-w-0 flex-col gap-1">
-                            <span className="text-base leading-snug font-semibold text-gray-900">
-                              {video.title}
+                              <span className="text-sm text-gray-700">
+                                <VideoMeta video={video} />
+                              </span>
                             </span>
-                            <span className="text-sm text-gray-700">
-                              <VideoMeta video={video} />
-                            </span>
-                          </span>
-                        </button>
-                      </li>
-                    );
-                  })}
-                </ol>
+                          </button>
+                        </li>
+                      );
+                    })}
+                  </ol>
+                  {/* Hints that the list scrolls on desktop. */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none sticky bottom-0 -mt-10 hidden h-10 bg-linear-to-t from-white to-transparent lg:block"
+                  />
+                </>
               ) : (
                 <p className="p-5 text-sm leading-relaxed text-gray-800">
                   Cette liste est momentanément indisponible. Retrouvez toutes
