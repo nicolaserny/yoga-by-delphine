@@ -5,7 +5,12 @@ import AnchorLink from "~/components/anchorLink";
 import { getSeo, getUrl } from "~/utils/seo";
 
 export const meta: MetaFunction = ({ location }) => [
-  ...getSeo({ title: "Yoga-balles", url: getUrl(location) }),
+  ...getSeo({
+    title: "Yoga-balles",
+    description:
+      "Le yoga-balles (méthode Roll Model de Jill Miller) : automassage avec des balles pour soulager les douleurs, gagner en mobilité et réduire le stress.",
+    url: getUrl(location),
+  }),
 ];
 
 const StyledLi: React.FC<{ children: React.ReactNode }> = ({ children }) => (

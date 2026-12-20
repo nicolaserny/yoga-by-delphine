@@ -2,13 +2,14 @@ import { type MetaDescriptor, type Location } from "react-router";
 
 const defaultTitle = "Yoga by Delphine";
 const defaultDescription =
-  "Réservez vos cours de yoga en ligne sur Zoom ou en studio à Paris. Hatha, vinyasa, yoga-balles et yoga pour runner avec Delphine Leblanc.";
+  "Réservez vos cours de yoga en ligne sur Zoom ou en studio à Issy-les-Moulineaux. Hatha, vinyasa, yoga-balles et yoga pour runner avec Delphine Leblanc.";
 export const siteUrl = "https://www.yogabydelphine.com";
 
 interface SeoMetadata {
   title?: string;
   description?: string;
   url: string;
+  noindex?: boolean;
 }
 
 export function getSeo(metadata: SeoMetadata): MetaDescriptor[] {
@@ -37,6 +38,7 @@ export function getSeo(metadata: SeoMetadata): MetaDescriptor[] {
     { property: "og:url", content: metadata.url },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
+    ...(metadata.noindex ? [{ name: "robots", content: "noindex" }] : []),
   ];
 }
 

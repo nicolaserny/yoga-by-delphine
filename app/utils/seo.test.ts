@@ -25,8 +25,35 @@ describe("getSeo", () => {
     expect(descMeta).toEqual({
       name: "description",
       content:
-        "Réservez vos cours de yoga en ligne sur Zoom ou en studio à Paris. Hatha, vinyasa, yoga-balles et yoga pour runner avec Delphine Leblanc.",
+        "Réservez vos cours de yoga en ligne sur Zoom ou en studio à Issy-les-Moulineaux. Hatha, vinyasa, yoga-balles et yoga pour runner avec Delphine Leblanc.",
     });
+  });
+
+  it("returns custom description when provided", () => {
+    const result = getSeo({
+      description: "Une description propre à la page",
+      url: "https://example.com/about",
+    });
+    const descMeta = result.find(
+      (m) => "name" in m && m.name === "description",
+    );
+    expect(descMeta).toEqual({
+      name: "description",
+      content: "Une description propre à la page",
+    });
+  });
+
+  it("allows indexing by default", () => {
+    const result = getSeo({ url: "https://example.com" });
+    expect(result.find((m) => "name" in m && m.name === "robots")).toBe(
+      undefined,
+    );
+  });
+
+  it("adds a robots noindex meta tag when noindex is set", () => {
+    const result = getSeo({ url: "https://example.com/sent", noindex: true });
+    const robots = result.find((m) => "name" in m && m.name === "robots");
+    expect(robots).toEqual({ name: "robots", content: "noindex" });
   });
 
   it("includes og:url meta tag with the provided url", () => {

@@ -21,6 +21,8 @@ export const loader = async ({ context }: LoaderFunctionArgs) => {
 export const meta: MetaFunction = ({ location }) => [
   ...getSeo({
     title: "Cartes-cadeaux: Offrez des cours de Yoga",
+    description:
+      "Offrez une carte-cadeau Yoga by Delphine, valable sur tous les cours, cartes et abonnements, en ligne sur Zoom ou en studio à Issy-les-Moulineaux.",
     url: getUrl(location),
   }),
 ];

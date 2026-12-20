@@ -108,7 +108,8 @@ export default function App() {
               "@context": "https://schema.org",
               "@type": "LocalBusiness",
               name: "Yoga by Delphine",
-              description: "Cours de yoga en ligne et en studio à Paris",
+              description:
+                "Cours de yoga en ligne sur Zoom et en studio à Issy-les-Moulineaux",
               image: `${siteUrl}/ogimage.png`,
               url: siteUrl,
               address: {

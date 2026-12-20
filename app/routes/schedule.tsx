@@ -21,7 +21,12 @@ export const loader = async ({ context }: LoaderFunctionArgs) => {
 };
 
 export const meta: MetaFunction = ({ location }) => [
-  ...getSeo({ title: "Programme des cours de Yoga", url: getUrl(location) }),
+  ...getSeo({
+    title: "Programme des cours de Yoga",
+    description:
+      "Réservez vos cours de yoga en direct sur Zoom ou en studio à Issy-les-Moulineaux : planning, tarifs et cartes de cours. Annulation gratuite jusqu'à 24h avant.",
+    url: getUrl(location),
+  }),
 ];
 
 function normalizeCourses(courses: Array<YogaProduct>) {

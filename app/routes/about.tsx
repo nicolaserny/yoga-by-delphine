@@ -8,7 +8,12 @@ import { getImgProps, images } from "~/images";
 import { getSeo, getUrl } from "~/utils/seo";
 
 export const meta: MetaFunction = ({ location }) => [
-  ...getSeo({ title: "Delphine, professeur de Yoga", url: getUrl(location) }),
+  ...getSeo({
+    title: "Delphine, professeur de Yoga",
+    description:
+      "Delphine Leblanc, professeur de yoga formée à l'École française du yoga : hatha, vinyasa, LYT, yoga pour runner et yoga-balles. Découvrez son parcours.",
+    url: getUrl(location),
+  }),
 ];
 
 const StyledLi: React.FC<{ children: React.ReactNode }> = ({ children }) => (

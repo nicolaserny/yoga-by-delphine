@@ -3,7 +3,7 @@ import Button from "~/components/button";
 import { getSeo, getUrl } from "~/utils/seo";
 
 export const meta: MetaFunction = ({ location }) => [
-  ...getSeo({ title: "Erreur", url: getUrl(location) }),
+  ...getSeo({ title: "Erreur", url: getUrl(location), noindex: true }),
 ];
 
 function ErrorRoute() {

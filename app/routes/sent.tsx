@@ -3,7 +3,7 @@ import Button from "~/components/button";
 import { getSeo, getUrl } from "~/utils/seo";
 
 export const meta: MetaFunction = ({ location }) => [
-  ...getSeo({ title: "Message envoyé", url: getUrl(location) }),
+  ...getSeo({ title: "Message envoyé", url: getUrl(location), noindex: true }),
 ];
 
 const steps = [

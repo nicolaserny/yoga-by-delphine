@@ -1,8 +1,11 @@
-import type { MetaFunction } from "react-router";
+import { data, type MetaFunction } from "react-router";
 import { getSeo, getUrl } from "~/utils/seo";
 
+// Respond with a real 404 so search engines do not index unknown URLs.
+export const loader = () => data(null, { status: 404 });
+
 export const meta: MetaFunction = ({ location }) => [
-  ...getSeo({ title: "404: Not found", url: getUrl(location) }),
+  ...getSeo({ title: "404: Not found", url: getUrl(location), noindex: true }),
 ];
 
 function NotFoundPage() {
