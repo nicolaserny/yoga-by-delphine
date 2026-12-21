@@ -1,200 +1,322 @@
-import React from "react";
-import type { MetaFunction } from "react-router";
-import { BlurrableImage, PageTitle } from "~/components";
+import clsx from "clsx";
+import type React from "react";
+import { Link, type MetaFunction } from "react-router";
+import { BlurrableImage } from "~/components";
 import AnchorLink from "~/components/anchorLink";
-import { CheckIcon } from "~/components/checkIcon";
+import Button from "~/components/button";
 import { blurDataUrls } from "~/generated/blurDataUrls";
-import { getImgProps, images } from "~/images";
-import { getSeo, getUrl } from "~/utils/seo";
+import { getImgProps, images, type ImageBuilder } from "~/images";
+import { getSeo, getUrl, siteUrl } from "~/utils/seo";
 
-export const meta: MetaFunction = ({ location }) => [
-  ...getSeo({
-    title: "Delphine, professeur de Yoga",
-    description:
-      "Delphine Leblanc, professeur de yoga formée à l'École française du yoga : hatha, vinyasa, LYT, yoga pour runner et yoga-balles. Découvrez son parcours.",
-    url: getUrl(location),
-  }),
+export const meta: MetaFunction = ({ location }) => {
+  const url = getUrl(location);
+  return [
+    ...getSeo({
+      title: "Delphine, professeur de Yoga",
+      description:
+        "Delphine Leblanc, professeur de yoga formée à l'École française du yoga : hatha, vinyasa, LYT, yoga pour runner et yoga-balles. Découvrez son parcours.",
+      url,
+    }),
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "ProfilePage",
+        url,
+        inLanguage: "fr",
+        mainEntity: {
+          "@type": "Person",
+          name: "Delphine Leblanc",
+          jobTitle: "Professeur de yoga",
+          image: images["profile-4"]({
+            quality: "auto",
+            format: "auto",
+            resize: { width: 1100 },
+          }),
+          knowsAbout: [
+            "Hatha yoga",
+            "Vinyasa yoga",
+            "LYT yoga",
+            "Yoga pour runner",
+            "Yoga-balles",
+          ],
+          alumniOf: {
+            "@type": "EducationalOrganization",
+            name: "École française du yoga",
+            url: "https://ecolefrancaisedeyoga.fr",
+          },
+          worksFor: {
+            "@type": "LocalBusiness",
+            name: "Yoga by Delphine",
+            url: siteUrl,
+          },
+        },
+      },
+    },
+  ];
+};
+
+interface ListEntry {
+  before?: string;
+  link?: { label: string; href: string };
+  after?: string;
+}
+
+const influences: ListEntry[] = [
+  { before: "Hatha yoga, vinyasa yoga" },
+  {
+    link: {
+      label: "CSV (core strength vinyasa)",
+      href: "https://yogaforlifeonline.com/the-yoga-teacher-revolution-training/",
+    },
+    after: " yoga et yoga shred",
+  },
+  { before: "LYT yoga method" },
+  {
+    link: {
+      label: "Primal vinyasa yoga",
+      href: "https://primalvinyasayoga.com/",
+    },
+  },
+  {
+    link: {
+      label: "Budokon yoga",
+      href: "https://budokonacademy.thinkific.com/",
+    },
+  },
+  { link: { label: "Animal flow", href: "https://animalflow.com/" } },
 ];
 
-const StyledLi: React.FC<{ children: React.ReactNode }> = ({ children }) => (
-  <li className="mb-1 last:mb-0">
-    <CheckIcon className="mr-4 inline-block text-purple-600" />
-    {children}
-  </li>
+const formations: ListEntry[] = [
+  {
+    before: "Hatha yoga : ",
+    link: {
+      label: "EFY, école française du yoga",
+      href: "https://ecolefrancaisedeyoga.fr",
+    },
+  },
+  {
+    before: "Yoga alchimique, avec ",
+    link: { label: "Mira Jamadi", href: "https://www.dayogaschool.com" },
+  },
+  {
+    link: { label: "Yoga pour runner", href: "https://www.running-yogis.com" },
+    after: " avec Bénédicte Opsomer",
+  },
+  {
+    link: { label: "LYT yoga", href: "https://lytyoga.com/teacher-training/" },
+    after: " avec Lara Heimann",
+  },
+  {
+    link: { label: "Diva yoga", href: "https://universitedeyoga.com/" },
+    after: " avec Maryse Lehoux",
+  },
+  {
+    link: {
+      label: "Yoga balles",
+      href: "https://universitedeyoga.com/balles/",
+    },
+    after: " avec Mireille Martel et Julie Cadorette",
+  },
+];
+
+const CheckBadge = () => (
+  <svg
+    viewBox="0 0 24 24"
+    width="24"
+    height="24"
+    aria-hidden="true"
+    focusable="false"
+    className="mt-0.5 flex-none text-purple-600 xl:mt-[3px]"
+  >
+    <circle cx="12" cy="12" r="11" fill="currentColor" />
+    <path
+      d="M7 12.5l3.5 3.5L17 9"
+      fill="none"
+      stroke="#ffffff"
+      strokeWidth="2.4"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
 );
 
-const StyledLink: React.FC<React.AnchorHTMLAttributes<HTMLAnchorElement>> = ({
-  href,
-  children,
-}) => (
-  <AnchorLink
-    href={href}
-    target="_blank"
-    rel="noreferrer noopener"
-    size="base"
-    responsive={true}
+interface ListCardProps {
+  id: string;
+  title: string;
+  entries: ListEntry[];
+}
+
+const ListCard = ({ id, title, entries }: ListCardProps) => (
+  <section
+    aria-labelledby={id}
+    className="row-span-2 grid grid-rows-subgrid gap-y-6 rounded-2xl bg-white px-5 py-8 shadow-[0_1px_3px_rgba(16,42,67,0.1)] lg:px-8 lg:py-10"
   >
-    {children}
-  </AnchorLink>
+    <h2 id={id} className="text-xl font-semibold text-gray-900 lg:text-2xl">
+      {title}
+    </h2>
+    <ul className="flex flex-col gap-4 text-base leading-normal xl:text-lg">
+      {entries.map(({ before, link, after }) => (
+        <li
+          key={`${before ?? ""}${link?.label ?? ""}${after ?? ""}`}
+          className="flex items-start gap-4"
+        >
+          <CheckBadge />
+          <span>
+            {before}
+            {link ? (
+              <AnchorLink
+                href={link.href}
+                target="_blank"
+                rel="noreferrer noopener"
+                size="base"
+                responsive={true}
+                // Links get w-max from Button; let long labels wrap instead.
+                className="w-auto!"
+              >
+                {link.label}
+                <span className="sr-only"> (nouvel onglet)</span>
+              </AnchorLink>
+            ) : null}
+            {after}
+          </span>
+        </li>
+      ))}
+    </ul>
+  </section>
 );
+
+interface PhotoProps {
+  image: ImageBuilder;
+  alt: string;
+  className: string;
+  imgClassName?: string;
+  sizes: string[];
+  /** Above-the-fold image: fetch it first and show it without waiting for hydration. */
+  priority?: boolean;
+}
+
+const Photo = ({
+  image,
+  alt,
+  className,
+  imgClassName,
+  sizes,
+  priority = false,
+}: PhotoProps) => {
+  const img = (
+    <img
+      className={clsx(
+        "absolute inset-0 h-full w-full object-cover",
+        imgClassName,
+      )}
+      loading={priority ? "eager" : "lazy"}
+      fetchPriority={priority ? "high" : undefined}
+      {...getImgProps(image, {
+        widths: [280, 560, 840, 1100, 1650],
+        sizes,
+      })}
+      alt={alt}
+    />
+  );
+  const wrapperClassName = clsx("relative overflow-hidden", className);
+
+  if (priority) {
+    return <div className={wrapperClassName}>{img}</div>;
+  }
+  return (
+    <BlurrableImage
+      className={wrapperClassName}
+      blurDataUrl={blurDataUrls[image.id as keyof typeof blurDataUrls]}
+      img={img}
+    />
+  );
+};
 
 function About() {
   return (
-    <main className="width-constraints">
-      <PageTitle>Je suis Delphine, professeur de Yoga...</PageTitle>
-      <section className="my-4 gap-x-4 md:my-8 md:grid md:grid-cols-2 lg:my-12 xl:gap-x-12">
-        <div className="text-base leading-relaxed font-normal text-gray-800 md:mr-4 lg:text-lg">
-          <h2 className="mb-3 text-lg leading-normal font-semibold md:mb-5 lg:mb-8 lg:text-xl">
+    <main className="width-constraints mt-6 mb-14 flex flex-col gap-10 md:mt-10 md:gap-14 lg:mt-16 lg:mb-20 lg:gap-20">
+      <section className="grid items-center gap-8 md:grid-cols-2 lg:gap-16">
+        <div className="flex flex-col items-start gap-6">
+          <h1 className="text-3xl leading-tight font-semibold text-balance text-gray-900 md:text-4xl lg:text-5xl">
+            Je suis Delphine, professeur de Yoga...
+          </h1>
+          <div aria-hidden="true" className="h-1 w-16 rounded bg-purple-600" />
+          <h2 className="text-2xl font-semibold text-purple-700">
             Le yoga est un style de vie
           </h2>
-          <p className="mb-3 md:mb-5 lg:mb-8">
+          <p className="max-w-130 text-lg leading-relaxed md:text-xl">
             Mes cours représentent ma pratique personnelle. Ils évoluent donc
             avec ce que j'explore, découvre et expérimente.
           </p>
-          <div className="mb-3 md:mb-5 lg:mb-8">
-            <h3 className="font-medium">Mes influences actuelles :</h3>
-            <ol className="mt-2 leading-loose">
-              <StyledLi>hatha yoga, vinyasa yoga</StyledLi>
-              <StyledLi>
-                <StyledLink href="https://yogaforlifeonline.com/the-yoga-teacher-revolution-training/">
-                  CSV (core strength vinyasa)
-                </StyledLink>{" "}
-                yoga et yoga shred
-              </StyledLi>
-              <StyledLi>LYT yoga method</StyledLi>
-              <StyledLi>
-                <StyledLink href="https://primalvinyasayoga.com/">
-                  Primal vinyasa yoga
-                </StyledLink>
-              </StyledLi>
-              <StyledLi>
-                <StyledLink href="https://budokonacademy.thinkific.com/">
-                  Budokon yoga
-                </StyledLink>
-              </StyledLi>
-              <StyledLi>
-                <StyledLink href="https://animalflow.com/">
-                  Animal flow
-                </StyledLink>
-              </StyledLi>
-            </ol>
-          </div>
-          <div className="mb-3 md:mb-5 lg:mb-8">
-            <h3 className="font-medium">Mes formations :</h3>
-            <ol className="mt-2 leading-loose">
-              <StyledLi>
-                Hatha yoga:{" "}
-                <StyledLink href="https://ecolefrancaisedeyoga.fr">
-                  EFY, école française du yoga
-                </StyledLink>
-              </StyledLi>
-              <StyledLi>
-                Yoga alchimique, avec{" "}
-                <StyledLink href="https://www.dayogaschool.com">
-                  Mira Jamadi
-                </StyledLink>
-              </StyledLi>
-              <StyledLi>
-                <StyledLink href="https://www.running-yogis.com">
-                  Yoga pour runner
-                </StyledLink>{" "}
-                avec Bénédicte Opsomer
-              </StyledLi>
-              <StyledLi>
-                <StyledLink href="https://lytyoga.com/teacher-training/">
-                  LYT yoga
-                </StyledLink>{" "}
-                avec Lara Heimann
-              </StyledLi>
-              <StyledLi>
-                <StyledLink href="https://universitedeyoga.com/">
-                  Diva yoga
-                </StyledLink>{" "}
-                avec Maryse Lehoux
-              </StyledLi>
-              <StyledLi>
-                <StyledLink href="https://universitedeyoga.com/balles/">
-                  Yoga balles
-                </StyledLink>{" "}
-                avec Mireille Martel et Julie Cadorette
-              </StyledLi>
-            </ol>
-          </div>
+          <Button
+            as={Link}
+            to="/schedule"
+            prefetch="intent"
+            variant="solid"
+            colorScheme="purple"
+          >
+            Voir le programme
+          </Button>
         </div>
-        <div className="lg:pl-8">
-          <div className="relative mx-auto md:mt-[80px] md:mb-[100px] md:w-[calc(100%-110px)] lg:mt-[80px] lg:mb-[100px] lg:w-[calc(100%-120px)] xl:mt-[133px] xl:mb-[160px] xl:w-[calc(100%-168px)]">
-            <BlurrableImage
-              className="aspect-h-4 aspect-w-3 w-full shadow-lg"
-              blurDataUrl={
-                blurDataUrls[
-                  images["profile-3"].id as keyof typeof blurDataUrls
-                ]
-              }
-              img={
-                <img
-                  className="rounded-lg object-cover object-center"
-                  loading="lazy"
-                  {...getImgProps(images["profile-3"], {
-                    widths: [280, 560, 840, 1100, 1650],
-                    sizes: [
-                      "(max-width: 768px) 100vw",
-                      "(min-width:768px) and (max-width:1200px) 50vw",
-                      "376px",
-                    ],
-                  })}
-                />
-              }
-            />
-            <div className="absolute bottom-0 left-0 hidden -translate-x-1/2 shadow-lg md:block md:w-[110px] md:translate-y-[100px] lg:w-[120px] lg:translate-y-[100px] xl:w-[168px] xl:translate-y-[160px]">
-              <BlurrableImage
-                className="aspect-h-4 aspect-w-3 w-full"
-                blurDataUrl={
-                  blurDataUrls[
-                    images["profile-4"].id as keyof typeof blurDataUrls
-                  ]
-                }
-                img={
-                  <img
-                    className="rounded-lg object-cover object-center"
-                    loading="lazy"
-                    {...getImgProps(images["profile-4"], {
-                      widths: [280, 560, 840, 1100, 1650],
-                      sizes: [
-                        "(max-width: 768px) 100vw",
-                        "(min-width:768px) and (max-width:1200px) 120px",
-                        "168px",
-                      ],
-                    })}
-                  />
-                }
-              />
-            </div>
-            <div className="absolute top-0 right-0 hidden translate-x-1/2 shadow-lg md:block md:w-[110px] md:-translate-y-[80px] lg:w-[120px] lg:-translate-y-[80px] xl:w-[168px] xl:-translate-y-[133px]">
-              <BlurrableImage
-                className="aspect-h-4 aspect-w-3 w-full"
-                blurDataUrl={
-                  blurDataUrls[
-                    images["profile-2"].id as keyof typeof blurDataUrls
-                  ]
-                }
-                img={
-                  <img
-                    className="rounded-lg object-cover object-center"
-                    loading="lazy"
-                    {...getImgProps(images["profile-2"], {
-                      widths: [280, 560, 840, 1100, 1650],
-                      sizes: [
-                        "(max-width: 768px) 100vw",
-                        "(min-width:768px) and (max-width:1200px) 120px",
-                        "168px",
-                      ],
-                    })}
-                  />
-                }
-              />
-            </div>
-          </div>
+        <div className="relative pb-6 pl-6">
+          <div
+            aria-hidden="true"
+            className="absolute bottom-0 left-0 size-[70%] rounded-3xl bg-purple-100"
+          />
+          <Photo
+            image={images["profile-4"]}
+            alt="Delphine, souriante, dans la posture de l'arbre"
+            className="aspect-[4/5] rounded-2xl shadow-[0_10px_25px_rgba(16,42,67,0.15)]"
+            imgClassName="object-[50%_35%]"
+            priority
+            sizes={[
+              "(max-width: 767px) 100vw",
+              "(max-width: 1279px) 50vw",
+              "600px",
+            ]}
+          />
         </div>
+      </section>
+
+      <div className="grid gap-5 md:grid-cols-2 lg:gap-8">
+        <ListCard
+          id="influences-title"
+          title="Mes influences actuelles"
+          entries={influences}
+        />
+        <ListCard
+          id="formations-title"
+          title="Mes formations"
+          entries={formations}
+        />
+      </div>
+
+      <section
+        aria-label="Photos de Delphine"
+        className="grid gap-5 sm:grid-cols-2 lg:gap-8"
+      >
+        <Photo
+          image={images["profile-2"]}
+          alt="Delphine dans une torsion assise"
+          className="aspect-square rounded-2xl"
+          imgClassName="object-[50%_30%]"
+          sizes={[
+            "(max-width: 639px) 100vw",
+            "(max-width: 1279px) 50vw",
+            "600px",
+          ]}
+        />
+        <Photo
+          image={images["profile-3"]}
+          alt="Delphine assise, les yeux fermés"
+          className="aspect-square rounded-2xl"
+          imgClassName="object-[50%_40%]"
+          sizes={[
+            "(max-width: 639px) 100vw",
+            "(max-width: 1279px) 50vw",
+            "600px",
+          ]}
+        />
       </section>
     </main>
   );

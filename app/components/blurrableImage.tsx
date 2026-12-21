@@ -61,9 +61,13 @@ function BlurrableImage({
             key={blurDataUrl}
             src={blurDataUrl}
             className={img.props.className}
-            alt={img.props.alt}
+            alt=""
+            aria-hidden="true"
           />
-          <div className={clsx(img.props.className, "backdrop-blur-xl")} />
+          <div
+            aria-hidden="true"
+            className={clsx(img.props.className, "backdrop-blur-xl")}
+          />
         </>
       ) : null}
       {jsImgEl}
