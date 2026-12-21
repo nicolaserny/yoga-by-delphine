@@ -14,7 +14,14 @@ import {
   getVideosFromYoutube,
 } from "~/models/videos.server";
 import { getSeo, getUrl } from "~/utils/seo";
-import { YOUTUBE_CHANNEL_URL, getEmbedUrl, getWatchUrl } from "~/utils/youtube";
+import {
+  YOUTUBE_CHANNEL_URL,
+  YOUTUBE_EMBED_HOST,
+  type YoutubePlayer,
+  getEmbedUrl,
+  getWatchUrl,
+  loadYoutubeIframeApi,
+} from "~/utils/youtube";
 
 // The page only shows public YouTube data, identical for every visitor, so the
 // CDN can keep it. Browsers always revalidate; Netlify's CDN serves a cached
@@ -43,14 +50,34 @@ export const headers: HeadersFunction = ({ loaderHeaders }) => ({
   [CDN_HEADER]: loaderHeaders.get(CDN_HEADER) ?? CDN_CACHE_CONTROL_ON_ERROR,
 });
 
-export const meta: MetaFunction = ({ location }) => [
-  ...getSeo({
-    title: "Cours de yoga en vidéo",
-    description:
-      "Pratiquez le yoga chez vous avec les vidéos gratuites de Delphine Leblanc : mini routine, hatha yoga, vinyasa et yoga-balles, pour tous les niveaux.",
-    url: getUrl(location),
-  }),
-];
+// Describes the featured video (the newest one, which the server renders in
+// the player) so search engines can show it in video results.
+const getVideoStructuredData = (video: YoutubeVideo) => ({
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  name: video.title,
+  description: `Séance de ${(video.style || "yoga").toLowerCase()} avec Delphine Leblanc : replay d’un cours de yoga en ligne.`,
+  thumbnailUrl: [video.thumbnailUrl],
+  uploadDate: video.publishedAt,
+  embedUrl: `${YOUTUBE_EMBED_HOST}/embed/${video.id}`,
+  url: getWatchUrl(video.id),
+  inLanguage: "fr",
+});
+
+export const meta: MetaFunction<typeof loader> = ({ location, loaderData }) => {
+  const featured = loaderData?.latest[0] ?? loaderData?.short[0];
+  return [
+    ...getSeo({
+      title: "Cours de yoga en vidéo",
+      description:
+        "Pratiquez le yoga chez vous avec les replays gratuits des cours de Delphine Leblanc : hatha, vinyasa et séances courtes, pour tous les niveaux.",
+      url: getUrl(location),
+    }),
+    ...(featured
+      ? [{ "script:ld+json": getVideoStructuredData(featured) }]
+      : []),
+  ];
+};
 
 type TabId = "latest" | "short";
 
@@ -94,32 +121,123 @@ function Player({
   onPlay: () => void;
   playButtonRef: React.Ref<HTMLButtonElement>;
 }) {
-  return (
-    <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-gray-900 shadow-xl">
-      {playing ? (
+  const hostRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [ready, setReady] = useState(false);
+  // Set when YouTube's player script cannot load: a plain embed still plays,
+  // though some browsers then ask for a second click.
+  const [plainEmbed, setPlainEmbed] = useState(false);
+
+  // Browsers ignore `autoplay=1` in an embed created after a click on the
+  // page, and show YouTube's own play button. Starting the video through
+  // YouTube's player API does not need that second click.
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!playing || plainEmbed || !host) return;
+    let cancelled = false;
+    let player: YoutubePlayer | undefined;
+    // The play button is gone: keep keyboard focus on the player meanwhile.
+    frameRef.current?.focus({ preventScroll: true });
+
+    loadYoutubeIframeApi().then(
+      (api) => {
+        if (cancelled) return;
+        const target = document.createElement("div");
+        host.append(target);
+        player = new api.Player(target, {
+          host: YOUTUBE_EMBED_HOST,
+          videoId: video.id,
+          width: "100%",
+          height: "100%",
+          playerVars: { autoplay: 1, rel: 0 },
+          events: {
+            onReady: (event) => {
+              if (cancelled) return;
+              event.target.playVideo();
+              setReady(true);
+              // Keyboard users land in the player, where YouTube's own
+              // shortcuts (space, arrows) work.
+              event.target.getIframe().focus();
+            },
+          },
+        });
+        host.querySelector("iframe")?.setAttribute("title", video.title);
+      },
+      () => {
+        if (!cancelled) setPlainEmbed(true);
+      },
+    );
+
+    return () => {
+      cancelled = true;
+      player?.destroy();
+      host.replaceChildren();
+    };
+  }, [playing, plainEmbed, video.id, video.title]);
+
+  const thumbnail = (
+    <img
+      src={video.thumbnailUrl}
+      alt=""
+      width={480}
+      height={360}
+      className="absolute inset-0 h-full w-full object-cover"
+    />
+  );
+
+  if (playing && plainEmbed) {
+    return (
+      <div className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-gray-900 shadow-xl">
         <iframe
-          key={video.id}
           title={video.title}
           src={getEmbedUrl(video.id)}
           allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share"
           allowFullScreen
           className="absolute inset-0 h-full w-full border-0"
         />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      ref={frameRef}
+      tabIndex={playing ? -1 : undefined}
+      className="relative aspect-[16/9] overflow-hidden rounded-2xl bg-gray-900 shadow-xl outline-hidden"
+    >
+      {playing ? (
+        <>
+          {ready ? null : (
+            <>
+              {thumbnail}
+              <span className="bg-purple-1000/40 absolute inset-0 flex items-center justify-center">
+                <span className="h-12 w-12 rounded-full border-4 border-white/40 border-t-white motion-safe:animate-spin" />
+              </span>
+              <span role="status" className="sr-only">
+                Chargement de la vidéo
+              </span>
+            </>
+          )}
+          {/* YouTube's script puts its iframe in here. */}
+          <div
+            ref={hostRef}
+            className="absolute inset-0 *:absolute *:inset-0 *:h-full *:w-full *:border-0"
+          />
+        </>
       ) : (
         <button
           ref={playButtonRef}
           type="button"
           onClick={onPlay}
+          // Start fetching YouTube's script as soon as the pointer is on the
+          // button, so the video starts sooner after the click.
+          onPointerEnter={() => {
+            loadYoutubeIframeApi().catch(() => {});
+          }}
           className="group absolute inset-0 focus-visible:outline-hidden"
           aria-label={`Lire la vidéo : ${video.title}`}
         >
-          <img
-            src={video.thumbnailUrl}
-            alt=""
-            width={480}
-            height={360}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
+          {thumbnail}
           <span className="bg-purple-1000/20 absolute inset-0" />
           <span className="absolute inset-0 m-auto flex h-16 w-16 items-center justify-center rounded-full bg-white shadow-lg transition-transform duration-150 group-hover:scale-105 group-focus-visible:ring-4 group-focus-visible:ring-purple-300 md:h-22 md:w-22">
             <svg width="32" height="32" viewBox="0 0 24 24" aria-hidden="true">
@@ -237,6 +355,8 @@ function VideosRoute() {
           <div className="mt-6 flex flex-col gap-6 lg:mt-8 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_360px]">
             <div className="min-w-0 lg:self-start">
               <Player
+                // A new video starts from a fresh player state.
+                key={current.id}
                 video={current}
                 playing={playing}
                 onPlay={() => setPlaying(true)}
@@ -295,9 +415,12 @@ function VideosRoute() {
           </div>
 
           <section
-            aria-label="Toutes les vidéos"
+            aria-labelledby={`${baseId}-all`}
             className="mt-10 flex flex-col gap-5 lg:mt-12"
           >
+            <h2 id={`${baseId}-all`} className="sr-only">
+              Toutes les vidéos
+            </h2>
             <div
               role="tablist"
               aria-label="Listes de vidéos"

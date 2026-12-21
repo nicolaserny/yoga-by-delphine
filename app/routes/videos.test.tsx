@@ -1,6 +1,13 @@
 import VideosRoute from "./videos";
 import { videosFixture } from "~/../test/fixtures/videos";
-import { render, screen, userEvent, within } from "~/../test/test-utils";
+import {
+  render,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "~/../test/test-utils";
+import type { YoutubeIframeApi, YoutubePlayerOptions } from "~/utils/youtube";
 
 const renderVideos = (fixture = videosFixture) =>
   render(<VideosRoute />, { path: "/videos", loader: () => fixture });
@@ -21,22 +28,84 @@ describe("VideosRoute", () => {
     ).toHaveAttribute("href", "https://www.youtube.com/watch?v=XZJDsJWrWmI");
   });
 
-  it("loads the YouTube player only when the visitor presses play", async () => {
-    const user = userEvent.setup();
-    const { container } = renderVideos();
-
-    const play = await screen.findByRole("button", {
-      name: "Lire la vidéo : Entre force et détente",
+  describe("player", () => {
+    const playVideo = vi.fn();
+    const Player = vi.fn(function (
+      this: unknown,
+      element: HTMLElement,
+      options: YoutubePlayerOptions,
+    ) {
+      // Like YouTube's script: replace the element with an iframe, then
+      // report that the player is ready.
+      const iframe = document.createElement("iframe");
+      iframe.src = `${options.host}/embed/${options.videoId}`;
+      element.replaceWith(iframe);
+      const player = { playVideo, destroy: vi.fn(), getIframe: () => iframe };
+      queueMicrotask(() => options.events?.onReady?.({ target: player }));
+      return player;
     });
-    expect(container.querySelector("iframe")).toBeNull();
 
-    await user.click(play);
+    afterEach(() => {
+      delete window.YT;
+      Player.mockClear();
+      playVideo.mockClear();
+      document.head
+        .querySelectorAll('script[src="https://www.youtube.com/iframe_api"]')
+        .forEach((script) => script.remove());
+    });
 
-    const iframe = screen.getByTitle("Entre force et détente");
-    expect(iframe).toHaveAttribute(
-      "src",
-      "https://www.youtube-nocookie.com/embed/XZJDsJWrWmI?autoplay=1&rel=0",
-    );
+    it("loads the YouTube player only when the visitor presses play, and starts it", async () => {
+      window.YT = { Player } as unknown as YoutubeIframeApi;
+      const user = userEvent.setup();
+      const { container } = renderVideos();
+
+      const play = await screen.findByRole("button", {
+        name: "Lire la vidéo : Entre force et détente",
+      });
+      expect(container.querySelector("iframe")).toBeNull();
+
+      await user.click(play);
+
+      const iframe = await screen.findByTitle("Entre force et détente");
+      expect(iframe).toHaveAttribute(
+        "src",
+        "https://www.youtube-nocookie.com/embed/XZJDsJWrWmI",
+      );
+      expect(Player).toHaveBeenCalledWith(
+        expect.any(HTMLElement),
+        expect.objectContaining({
+          videoId: "XZJDsJWrWmI",
+          playerVars: { autoplay: 1, rel: 0 },
+        }),
+      );
+      await waitFor(() => expect(playVideo).toHaveBeenCalledOnce());
+      expect(iframe).toHaveFocus();
+    });
+
+    it("falls back to a plain YouTube embed when the player script cannot load", async () => {
+      const user = userEvent.setup();
+      renderVideos();
+
+      await user.click(
+        await screen.findByRole("button", {
+          name: "Lire la vidéo : Entre force et détente",
+        }),
+      );
+      expect(screen.getByText("Chargement de la vidéo")).toHaveAttribute(
+        "role",
+        "status",
+      );
+      document.head
+        .querySelector('script[src="https://www.youtube.com/iframe_api"]')
+        ?.dispatchEvent(new Event("error"));
+
+      expect(
+        await screen.findByTitle("Entre force et détente"),
+      ).toHaveAttribute(
+        "src",
+        "https://www.youtube-nocookie.com/embed/XZJDsJWrWmI?autoplay=1&rel=0",
+      );
+    });
   });
 
   it("switches the player to the video picked in the playlist", async () => {
