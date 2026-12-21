@@ -7,7 +7,12 @@ import Textarea from "~/components/textarea";
 import { getSeo, getUrl } from "~/utils/seo";
 
 export const meta: MetaFunction = ({ location }) => [
-  ...getSeo({ title: "Me contacter", url: getUrl(location) }),
+  ...getSeo({
+    title: "Me contacter",
+    description:
+      "Une question sur un cours, une commande, un cours d'essai ou un cours privé ? Écrivez à Delphine Leblanc, professeur de yoga à Issy-les-Moulineaux.",
+    url: getUrl(location),
+  }),
 ];
 
 function ContactRoute() {

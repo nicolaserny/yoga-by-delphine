@@ -6,6 +6,8 @@ import { getSeo, getUrl } from "~/utils/seo";
 export const meta: MetaFunction = ({ location }) => [
   ...getSeo({
     title: "Cours de yoga en vidéo",
+    description:
+      "Pratiquez le yoga chez vous avec les vidéos gratuites de Delphine Leblanc : mini routine, hatha yoga, vinyasa et yoga-balles, pour tous les niveaux.",
     url: getUrl(location),
   }),
 ];
