@@ -13,6 +13,7 @@ import { type YogaProduct, getCoursesFromApi } from "~/models/courses.server";
 import { parseCourseDate } from "~/utils/date";
 import { getBuyerIP } from "~/utils/netlify-context";
 import { getSeo, getUrl } from "~/utils/seo";
+import { getCourseEventsStructuredData } from "~/utils/structuredData";
 
 export const loader = async ({ context }: LoaderFunctionArgs) => {
   const buyerIP = getBuyerIP(context);
@@ -20,14 +21,18 @@ export const loader = async ({ context }: LoaderFunctionArgs) => {
   return courses;
 };
 
-export const meta: MetaFunction = ({ location }) => [
-  ...getSeo({
-    title: "Programme des cours de Yoga",
-    description:
-      "Réservez vos cours de yoga en direct sur Zoom ou en studio à Issy-les-Moulineaux : planning, tarifs et cartes de cours. Annulation gratuite jusqu'à 24h avant.",
-    url: getUrl(location),
-  }),
-];
+export const meta: MetaFunction<typeof loader> = ({ location, loaderData }) => {
+  const events = getCourseEventsStructuredData(loaderData ?? []);
+  return [
+    ...getSeo({
+      title: "Programme des cours de Yoga",
+      description:
+        "Réservez vos cours de yoga en direct sur Zoom ou en studio à Issy-les-Moulineaux : planning, tarifs et cartes de cours. Annulation gratuite jusqu'à 24h avant.",
+      url: getUrl(location),
+    }),
+    ...(events ? [{ "script:ld+json": events }] : []),
+  ];
+};
 
 function normalizeCourses(courses: Array<YogaProduct>) {
   return courses.map((course) => ({
