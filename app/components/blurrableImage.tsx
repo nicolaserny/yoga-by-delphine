@@ -61,7 +61,9 @@ function BlurrableImage({
             key={blurDataUrl}
             src={blurDataUrl}
             className={img.props.className}
-            alt={img.props.alt}
+            // Decorative placeholder: the real image below carries the alt
+            // text, so it is not announced (or indexed) twice.
+            alt=""
           />
           <div className={clsx(img.props.className, "backdrop-blur-xl")} />
         </>

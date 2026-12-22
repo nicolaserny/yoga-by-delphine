@@ -11,6 +11,16 @@ describe("AboutRoute", () => {
     ).toBeVisible();
   });
 
+  it("describes each photo of Delphine with its own alt text", async () => {
+    render(<AboutRoute />, { path: "/about" });
+    expect(
+      await screen.findByAltText(/posture du papillon/i),
+    ).toBeInTheDocument();
+    expect(screen.getByAltText(/posture de l'arbre/i)).toBeInTheDocument();
+    expect(screen.getByAltText(/torsion assise/i)).toBeInTheDocument();
+    expect(screen.queryByAltText("Photo de Delphine")).not.toBeInTheDocument();
+  });
+
   it("opens every external link safely", async () => {
     const { container } = render(<AboutRoute />, { path: "/about" });
     await screen.findByRole("heading", {

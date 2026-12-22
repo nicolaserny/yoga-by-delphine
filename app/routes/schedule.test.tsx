@@ -31,6 +31,20 @@ describe("ScheduleRoute", () => {
     expect(screen.getByRole("heading", { name: /autres/i })).toBeVisible();
   });
 
+  it("keeps the course counter out of the section headings", async () => {
+    render(<ScheduleRoute />, {
+      path: "/schedule",
+      loader: () => coursesFixture,
+    });
+    // Search engines read the heading's text content, aria-hidden included.
+    expect(
+      (await screen.findByRole("heading", { name: /en ligne/i })).textContent,
+    ).toBe("En ligne");
+    expect(
+      screen.getByRole("heading", { name: /en studio/i }).textContent,
+    ).toBe("En studio");
+  });
+
   it("shows courses in their respective sections", async () => {
     render(<ScheduleRoute />, {
       path: "/schedule",
