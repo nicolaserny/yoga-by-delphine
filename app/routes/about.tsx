@@ -233,13 +233,13 @@ const Photo = ({
 function About() {
   return (
     <main className="width-constraints mt-6 mb-14 flex flex-col gap-10 md:mt-10 md:gap-14 lg:mt-16 lg:mb-20 lg:gap-20">
-      <section className="grid items-center gap-8 md:grid-cols-2 lg:gap-16">
+      <section className="grid items-center gap-8 md:grid-cols-[3fr_2fr] lg:gap-16">
         <div className="flex flex-col items-start gap-6">
-          <h1 className="text-3xl leading-tight font-semibold text-balance text-gray-900 md:text-4xl lg:text-5xl">
+          <h1 className="text-[clamp(1.625rem,7.6vw,1.875rem)] leading-tight font-semibold text-balance text-gray-900 md:text-4xl lg:text-[2.5rem] xl:text-5xl">
             Je suis Delphine, professeur de Yoga...
           </h1>
           <div aria-hidden="true" className="h-1 w-16 rounded bg-purple-600" />
-          <h2 className="text-2xl font-semibold text-purple-700">
+          <h2 className="text-2xl font-semibold text-balance text-purple-700">
             Le yoga est un style de vie
           </h2>
           <p className="max-w-130 text-lg leading-relaxed md:text-xl">
@@ -268,8 +268,8 @@ function About() {
             priority
             sizes={[
               "(max-width: 767px) 100vw",
-              "(max-width: 1279px) 50vw",
-              "600px",
+              "(max-width: 1279px) 40vw",
+              "480px",
             ]}
           />
         </div>
