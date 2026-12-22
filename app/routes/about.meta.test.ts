@@ -17,8 +17,10 @@ describe("about meta", () => {
         url: "https://www.yogabydelphine.com/about",
         mainEntity: expect.objectContaining({
           "@type": "Person",
+          "@id": "https://www.yogabydelphine.com/about#delphine",
           name: "Delphine Leblanc",
           jobTitle: "Professeur de yoga",
+          worksFor: { "@id": "https://www.yogabydelphine.com/#business" },
         }),
       }),
     });

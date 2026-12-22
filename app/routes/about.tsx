@@ -1,5 +1,4 @@
 import clsx from "clsx";
-import type React from "react";
 import { Link, type MetaFunction } from "react-router";
 import { BlurrableImage } from "~/components";
 import AnchorLink from "~/components/anchorLink";
@@ -25,6 +24,8 @@ export const meta: MetaFunction = ({ location }) => {
         inLanguage: "fr",
         mainEntity: {
           "@type": "Person",
+          "@id": `${siteUrl}/about#delphine`,
+          url,
           name: "Delphine Leblanc",
           jobTitle: "Professeur de yoga",
           image: images["profile-4"]({
@@ -44,11 +45,12 @@ export const meta: MetaFunction = ({ location }) => {
             name: "École française du yoga",
             url: "https://ecolefrancaisedeyoga.fr",
           },
-          worksFor: {
-            "@type": "LocalBusiness",
-            name: "Yoga by Delphine",
-            url: siteUrl,
-          },
+          worksFor: { "@id": `${siteUrl}/#business` },
+          sameAs: [
+            "https://www.instagram.com/delphineleblancyoga/",
+            "https://www.facebook.com/delphineleblancyoga",
+            "https://www.youtube.com/@delphineleblancyoga",
+          ],
         },
       },
     },
@@ -268,8 +270,9 @@ function About() {
             priority
             sizes={[
               "(max-width: 767px) 100vw",
-              "(max-width: 1279px) 40vw",
-              "480px",
+              "(max-width: 1023px) calc(40vw - 62px)",
+              "(max-width: 1279px) calc(40vw - 114px)",
+              "430px",
             ]}
           />
         </div>

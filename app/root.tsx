@@ -107,6 +107,7 @@ export default function App() {
             __html: JSON.stringify({
               "@context": "https://schema.org",
               "@type": "LocalBusiness",
+              "@id": `${siteUrl}/#business`,
               name: "Yoga by Delphine",
               description:
                 "Cours de yoga en ligne sur Zoom et en studio à Issy-les-Moulineaux",
@@ -121,6 +122,7 @@ export default function App() {
               },
               founder: {
                 "@type": "Person",
+                "@id": `${siteUrl}/about#delphine`,
                 name: "Delphine Leblanc",
               },
               priceRange: "€€",
