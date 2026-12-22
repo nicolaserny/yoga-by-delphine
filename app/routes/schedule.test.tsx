@@ -51,13 +51,13 @@ describe("ScheduleRoute", () => {
     expect(buttons.length).toBe(bookableRegularCoursesCount);
   });
 
-  it("shows no courses message when section is empty", async () => {
+  it("shows the same no courses message in every empty section", async () => {
     render(<ScheduleRoute />, { path: "/schedule", loader: () => [] });
     await screen.findByRole("heading", {
       name: /programme des cours de yoga/i,
     });
     const messages = screen.getAllByText(/aucun cours pour le moment/i);
-    expect(messages.length).toBeGreaterThan(0);
+    expect(messages).toHaveLength(3);
   });
 
   it("shows studio courses without price nor buy button, with the association link", async () => {
