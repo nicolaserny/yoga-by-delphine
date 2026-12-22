@@ -81,19 +81,10 @@ const BookingSection: React.FC<{
   title: string;
   description: string | React.ReactElement;
   courses: YogaProduct[];
-  noCoursesMessage?: string | React.ReactElement;
   id?: string;
   banner?: React.ReactElement;
   hideBuy?: boolean;
-}> = ({
-  title,
-  description,
-  courses,
-  noCoursesMessage,
-  id,
-  banner,
-  hideBuy = false,
-}) => {
+}> = ({ title, description, courses, id, banner, hideBuy = false }) => {
   const groups = groupCourses(courses);
   return (
     <section
@@ -102,8 +93,12 @@ const BookingSection: React.FC<{
     >
       <div className="mb-4 w-full lg:mb-0 lg:w-[30%] lg:shrink-0">
         <div className="lg:sticky lg:top-28">
-          <h2 className="flex items-center gap-2.5 text-xl leading-normal font-semibold text-gray-900 lg:text-2xl">
-            {title}
+          {/* The counter sits next to the heading, not inside it, so search
+              engines read the heading as "En ligne", not "En ligne9". */}
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-xl leading-normal font-semibold text-gray-900 lg:text-2xl">
+              {title}
+            </h2>
             <span
               aria-hidden="true"
               title={`${courses.length} cours dans cette section`}
@@ -111,7 +106,7 @@ const BookingSection: React.FC<{
             >
               {courses.length}
             </span>
-          </h2>
+          </div>
           <div className="mt-2 text-base leading-relaxed font-normal text-gray-700">
             {description}
           </div>
@@ -120,7 +115,7 @@ const BookingSection: React.FC<{
       <div className="flex w-full min-w-0 flex-col gap-3 lg:flex-1">
         {courses.length === 0 ? (
           <p className="rounded-xl border border-dashed border-gray-300 bg-white p-5 text-base leading-relaxed font-medium text-gray-800">
-            {noCoursesMessage || "Aucun cours pour le moment"}.
+            Aucun cours pour le moment.
           </p>
         ) : (
           banner

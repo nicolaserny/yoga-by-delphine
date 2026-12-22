@@ -31,6 +31,20 @@ describe("ScheduleRoute", () => {
     expect(screen.getByRole("heading", { name: /autres/i })).toBeVisible();
   });
 
+  it("keeps the course counter out of the section headings", async () => {
+    render(<ScheduleRoute />, {
+      path: "/schedule",
+      loader: () => coursesFixture,
+    });
+    // Search engines read the heading's text content, aria-hidden included.
+    expect(
+      (await screen.findByRole("heading", { name: /en ligne/i })).textContent,
+    ).toBe("En ligne");
+    expect(
+      screen.getByRole("heading", { name: /en studio/i }).textContent,
+    ).toBe("En studio");
+  });
+
   it("shows courses in their respective sections", async () => {
     render(<ScheduleRoute />, {
       path: "/schedule",
@@ -51,13 +65,13 @@ describe("ScheduleRoute", () => {
     expect(buttons.length).toBe(bookableRegularCoursesCount);
   });
 
-  it("shows no courses message when section is empty", async () => {
+  it("shows the same no courses message in every empty section", async () => {
     render(<ScheduleRoute />, { path: "/schedule", loader: () => [] });
     await screen.findByRole("heading", {
       name: /programme des cours de yoga/i,
     });
     const messages = screen.getAllByText(/aucun cours pour le moment/i);
-    expect(messages.length).toBeGreaterThan(0);
+    expect(messages).toHaveLength(3);
   });
 
   it("shows studio courses without price nor buy button, with the association link", async () => {

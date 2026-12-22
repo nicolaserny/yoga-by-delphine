@@ -61,6 +61,8 @@ function BlurrableImage({
             key={blurDataUrl}
             src={blurDataUrl}
             className={img.props.className}
+            // Decorative placeholder: the real image below carries the alt
+            // text, so it is not announced (or indexed) twice.
             alt=""
             aria-hidden="true"
           />

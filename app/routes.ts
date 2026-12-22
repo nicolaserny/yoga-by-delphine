@@ -16,6 +16,9 @@ export default [
   route("/sent", "./routes/sent.tsx"),
   route("/error", "./routes/error.tsx"),
 
+  // Generated sitemap
+  route("/sitemap.xml", "./routes/sitemap[.]xml.tsx"),
+
   // API routes
   route("/api/checkout", "./routes/api.checkout.tsx"),
 

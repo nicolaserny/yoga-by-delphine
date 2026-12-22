@@ -187,7 +187,6 @@ const ListCard = ({ id, title, entries }: ListCardProps) => (
 
 interface PhotoProps {
   image: ImageBuilder;
-  alt: string;
   className: string;
   imgClassName?: string;
   sizes: string[];
@@ -197,7 +196,6 @@ interface PhotoProps {
 
 const Photo = ({
   image,
-  alt,
   className,
   imgClassName,
   sizes,
@@ -215,7 +213,7 @@ const Photo = ({
         widths: [280, 560, 840, 1100, 1650],
         sizes,
       })}
-      alt={alt}
+      alt={image.alt}
     />
   );
   const wrapperClassName = clsx("relative overflow-hidden", className);
@@ -265,7 +263,6 @@ function About() {
           />
           <Photo
             image={images["profile-4"]}
-            alt="Delphine, souriante, dans la posture de l'arbre"
             className="aspect-[4/5] rounded-2xl shadow-[0_10px_25px_rgba(16,42,67,0.15)]"
             imgClassName="object-[50%_35%]"
             priority
@@ -297,7 +294,6 @@ function About() {
       >
         <Photo
           image={images["profile-2"]}
-          alt="Delphine dans une torsion assise"
           className="aspect-square rounded-2xl"
           imgClassName="object-[50%_30%]"
           sizes={[
@@ -308,7 +304,6 @@ function About() {
         />
         <Photo
           image={images["profile-3"]}
-          alt="Delphine assise, les yeux fermés"
           className="aspect-square rounded-2xl"
           imgClassName="object-[50%_40%]"
           sizes={[

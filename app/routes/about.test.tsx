@@ -1,5 +1,6 @@
 import AboutRoute from "./about";
 import { render, screen, within } from "~/../test/test-utils";
+import { images } from "~/images";
 
 describe("AboutRoute", () => {
   it("renders the page title", async () => {
@@ -45,13 +46,15 @@ describe("AboutRoute", () => {
       .getAllByRole("img")
       .map((img) => img.getAttribute("alt"));
     expect(names).toEqual([
-      "Delphine, souriante, dans la posture de l'arbre",
-      "Delphine dans une torsion assise",
-      "Delphine assise, les yeux fermés",
+      images["profile-4"].alt,
+      images["profile-2"].alt,
+      images["profile-3"].alt,
     ]);
-    expect(
-      screen.getByAltText(/delphine, souriante, dans la posture de l'arbre/i),
-    ).toHaveAttribute("fetchpriority", "high");
+    expect(screen.getByAltText(/posture de l'arbre/i)).toHaveAttribute(
+      "fetchpriority",
+      "high",
+    );
+    expect(screen.queryByAltText("Photo de Delphine")).not.toBeInTheDocument();
   });
 
   it("opens every external link safely", async () => {

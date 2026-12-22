@@ -78,6 +78,24 @@ describe("getSeo", () => {
     });
   });
 
+  it("includes og:locale and og:site_name meta tags", () => {
+    const result = getSeo({ url: "https://example.com" });
+    expect(result).toContainEqual({ property: "og:locale", content: "fr_FR" });
+    expect(result).toContainEqual({
+      property: "og:site_name",
+      content: "Yoga by Delphine",
+    });
+  });
+
+  it("does not include obsolete or non-standard meta tags", () => {
+    const result = getSeo({ url: "https://example.com" });
+    const names = result.flatMap((m) => ("name" in m ? [m.name] : []));
+    expect(names).not.toContain("keywords");
+    expect(names).not.toContain("image");
+    expect(names).not.toContain("twitter:site");
+    expect(names).not.toContain("twitter:creator");
+  });
+
   it("includes og:type meta tag", () => {
     const result = getSeo({ url: "https://example.com" });
     const ogType = result.find(
