@@ -172,8 +172,6 @@ const ListCard = ({ id, title, entries }: ListCardProps) => (
                 rel="noreferrer noopener"
                 size="base"
                 responsive={true}
-                // Links get w-max from Button; let long labels wrap instead.
-                className="w-auto!"
               >
                 {link.label}
                 <span className="sr-only"> (nouvel onglet)</span>

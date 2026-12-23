@@ -10,7 +10,7 @@ function ErrorRoute() {
   return (
     <main className="width-constraints">
       <div className="flex flex-col-reverse items-center justify-between gap-12 py-12 lg:flex-row lg:py-20">
-        <div className="max-w-xl text-center lg:text-left">
+        <div className="max-w-xl min-w-0 text-center max-lg:w-full lg:text-left">
           <p className="mb-4 text-sm font-semibold tracking-widest text-purple-700 uppercase">
             Erreur
           </p>

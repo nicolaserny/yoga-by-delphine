@@ -11,6 +11,14 @@
   color utility to any element that depends on these defaults.
 */
 @layer base {
+  /* With an enlarged text size, a long word can be wider than a phone
+     screen: let it break instead of pushing the page sideways. */
+  h1,
+  h2,
+  h3 {
+    overflow-wrap: break-word;
+  }
+
   *,
   ::after,
   ::before,

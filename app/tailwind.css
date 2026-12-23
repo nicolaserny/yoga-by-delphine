@@ -6,6 +6,11 @@
 @theme {
   --font-sans: Montserrat, sans-serif;
 
+  /* Spacing in px, not rem: when a visitor enlarges the text size, the text
+     grows but margins and gaps do not, so the content still fits on a phone.
+     At the default text size this is identical to Tailwind's 0.25rem. */
+  --spacing: 4px;
+
   --text-xs: 0.75rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -53,7 +58,10 @@
   --color-red-900: #8a041a;
   --color-red-1000: #610316;
 
-  --grid-template-rows-layout: 46px minmax(auto, 1fr) auto;
+  /* The header row grows on phones, where the logo can wrap onto two lines
+     with an enlarged text size; it stays fixed from lg up. */
+  --grid-template-rows-layout: minmax(46px, auto) minmax(auto, 1fr) auto;
+  --grid-template-rows-layout-lg: 46px minmax(auto, 1fr) auto;
 
   --animate-breathe: breathe 6s ease-in-out infinite backwards;
 

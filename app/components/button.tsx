@@ -50,7 +50,7 @@ const Button = <C extends React.ElementType = "button">({
             variant === "outline",
           "hover:border-purple-600 hover:bg-purple-600 focus-visible:ring-purple-300":
             variant === "outline" && colorScheme === "purple",
-          "w-max border-none bg-transparent text-left font-semibold no-underline hover:underline focus:rounded-lg focus:no-underline focus-visible:ring-2 focus-visible:outline-hidden":
+          "w-fit border-none bg-transparent text-left font-semibold no-underline hover:underline focus:rounded-lg focus:no-underline focus-visible:ring-2 focus-visible:outline-hidden":
             variant === "link",
           "text-purple-700 focus-visible:ring-purple-300 focus-visible:ring-offset-2":
             variant === "link" && colorScheme === "purple",

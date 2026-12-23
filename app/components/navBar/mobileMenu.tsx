@@ -91,7 +91,9 @@ const MobileMenu: React.FC<{
           >
             Yoga <span className="text-purple-600">by</span> Delphine
           </span>
-          <ul className="block list-none pt-24">
+          {/* rem, not spacing units: the space under the logo must grow with
+              the text size, because the logo wraps when the text is enlarged. */}
+          <ul className="block list-none pt-[6rem]">
             <NavLink to="/" index={0} onDismiss={onDismiss}>
               Accueil
             </NavLink>
