@@ -64,8 +64,12 @@ function BlurrableImage({
             // Decorative placeholder: the real image below carries the alt
             // text, so it is not announced (or indexed) twice.
             alt=""
+            aria-hidden="true"
           />
-          <div className={clsx(img.props.className, "backdrop-blur-xl")} />
+          <div
+            aria-hidden="true"
+            className={clsx(img.props.className, "backdrop-blur-xl")}
+          />
         </>
       ) : null}
       {jsImgEl}
