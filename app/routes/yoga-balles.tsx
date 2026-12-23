@@ -13,15 +13,33 @@ import {
   StrapIcon,
 } from "~/components/equipmentIcons";
 import { getSeo, getUrl } from "~/utils/seo";
+import { businessId } from "~/utils/structuredData";
 
-export const meta: MetaFunction = ({ location }) => [
-  ...getSeo({
-    title: "Yoga-balles",
-    description:
-      "Le yoga-balles (méthode Roll Model de Jill Miller) : automassage avec des balles pour soulager les douleurs, gagner en mobilité et réduire le stress.",
-    url: getUrl(location),
-  }),
-];
+export const meta: MetaFunction = ({ location }) => {
+  const url = getUrl(location);
+  return [
+    ...getSeo({
+      title: "Yoga-balles : automassage méthode Roll Model",
+      description:
+        "Le yoga-balles (méthode Roll Model de Jill Miller) : automassage avec des balles pour soulager les douleurs, gagner en mobilité et réduire le stress.",
+      url,
+    }),
+    {
+      "script:ld+json": {
+        "@context": "https://schema.org",
+        "@type": "Service",
+        name: "Yoga-balles",
+        serviceType: "Automassage (méthode Roll Model)",
+        description:
+          "Cours d'automassage avec des balles, selon la méthode Roll Model de Jill Miller, en ligne sur Zoom ou en studio à Issy-les-Moulineaux.",
+        url,
+        inLanguage: "fr",
+        provider: { "@id": businessId },
+        areaServed: { "@type": "Country", name: "France" },
+      },
+    },
+  ];
+};
 
 const benefits = [
   "Réduire ou éliminer les douleurs",
@@ -101,21 +119,22 @@ function YogaBallsRoute() {
           <h1 className="text-3xl leading-[1.1] font-bold text-gray-900 md:text-4xl lg:text-5xl">
             Yoga-balles
           </h1>
-          <p className="max-w-[610px] text-base leading-relaxed md:text-lg">
-            Une méthode simple et efficace, créée par{" "}
+          <p className="max-w-152.5 text-base leading-relaxed md:text-lg">
+            Le yoga-balles est une méthode d’automassage simple et efficace,
+            créée par{" "}
             <AnchorLink
               href="https://www.tuneupfitness.com/therollmodel/about"
               target="_blank"
               rel="noreferrer noopener"
               responsive={true}
-              className="w-auto!"
+              className="w-auto! md:text-lg"
             >
               Jill Miller
               <NewTab />
-            </AnchorLink>
-            , pour prendre votre santé en charge : des balles en caoutchouc
-            souples et adhérentes pour masser, pétrir et étirer vos muscles et
-            tissus conjonctifs.
+            </AnchorLink>{" "}
+            (Roll Model Method), pour prendre votre santé en charge&nbsp;: des
+            balles en caoutchouc souples et adhérentes pour masser, pétrir et
+            étirer vos muscles et tissus conjonctifs.
           </p>
           <div className="flex flex-wrap gap-4">
             <Button
@@ -156,7 +175,7 @@ function YogaBallsRoute() {
       >
         <div className="width-constraints flex flex-col items-center gap-8 px-8 md:gap-10 lg:px-20 xl:px-10 2xl:px-0">
           <h2 id="bienfaits-title" className={`${sectionTitle} text-center`}>
-            Ce que la pratique apporte
+            Les bienfaits du yoga-balles
           </h2>
           <ul className="grid w-full gap-4 md:grid-cols-2 md:gap-x-10 md:gap-y-6 lg:grid-cols-3">
             {benefits.map((benefit) => (
@@ -200,7 +219,7 @@ function YogaBallsRoute() {
               <p className="leading-relaxed">
                 Portez une tenue confortable proche du corps pour que les balles
                 adhèrent à la peau sous le vêtement, et pas seulement au tissu.
-                L’idéal : un accès direct à la peau.
+                L’idéal&nbsp;: un accès direct à la peau.
               </p>
             </div>
           </div>
@@ -209,14 +228,14 @@ function YogaBallsRoute() {
         <section
           id="materiel"
           aria-labelledby="materiel-title"
-          className="flex scroll-mt-24 flex-col gap-6"
+          className="flex scroll-mt-6 flex-col gap-6"
         >
           <div className="flex flex-col gap-2">
             <h2 id="materiel-title" className={sectionTitle}>
               Matériel nécessaire
             </h2>
             <p className="leading-relaxed text-gray-700">
-              Pas encore équipé ? Des objets du quotidien font l’affaire en
+              Pas encore équipé&nbsp;? Des objets du quotidien font l’affaire en
               attendant.
             </p>
           </div>
@@ -233,7 +252,7 @@ function YogaBallsRoute() {
                   </h3>
                   {fallback ? (
                     <p className="text-sm leading-relaxed text-gray-700">
-                      À défaut : {fallback}
+                      À défaut&nbsp;: {fallback}
                     </p>
                   ) : null}
                 </div>
@@ -252,11 +271,11 @@ function YogaBallsRoute() {
                 id="acheter-title"
                 className="text-lg font-semibold text-purple-900"
               >
-                Où acheter le matériel ?
+                Où acheter le matériel&nbsp;?
               </h2>
               <p className="leading-relaxed">
-                Pas encore disponible dans les boutiques physiques en France :
-                on le commande en ligne.
+                Pas encore disponible dans les boutiques physiques en
+                France&nbsp;: on le commande en ligne.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
@@ -269,6 +288,8 @@ function YogaBallsRoute() {
                   rel="noreferrer noopener"
                   variant={variant}
                   colorScheme="purple"
+                  // White gap so the focus ring stands out on the purple panel.
+                  className="focus-visible:ring-offset-2"
                 >
                   {label}
                   <NewTab />
@@ -278,7 +299,7 @@ function YogaBallsRoute() {
           </div>
           <div className="flex flex-col gap-2 border-t border-purple-200 pt-4 md:flex-row md:items-baseline md:gap-6">
             <h3 className="shrink-0 text-sm font-semibold text-gray-700">
-              Sur Amazon :
+              Sur Amazon&nbsp;:
             </h3>
             <ul className="flex flex-wrap gap-x-5 gap-y-1 md:gap-x-6">
               {amazonLinks.map(({ label, href }) => (

@@ -9,9 +9,9 @@ const renderPage = async () => {
 
 describe("YogaBallesRoute", () => {
   it("renders the page title", async () => {
-    render(<YogaBallesRoute />, { path: "/yoga-balles" });
+    await renderPage();
     expect(
-      await screen.findByRole("heading", { name: /^yoga-balles$/i, level: 1 }),
+      screen.getByRole("heading", { name: /^yoga-balles$/i, level: 1 }),
     ).toBeVisible();
   });
 
@@ -32,7 +32,7 @@ describe("YogaBallesRoute", () => {
   it("lists the six benefits", async () => {
     await renderPage();
     const benefits = screen.getByRole("region", {
-      name: /ce que la pratique apporte/i,
+      name: /les bienfaits du yoga-balles/i,
     });
     expect(within(benefits).getAllByRole("listitem")).toHaveLength(6);
     expect(
@@ -97,7 +97,8 @@ describe("YogaBallesRoute", () => {
 
     const externalLinks =
       container.querySelectorAll<HTMLAnchorElement>('a[target="_blank"]');
-    expect(externalLinks.length).toBeGreaterThan(0);
+    // Jill Miller, two shops and four Amazon products.
+    expect(externalLinks).toHaveLength(7);
     for (const link of externalLinks) {
       expect(link.rel).toContain("noreferrer");
       expect(link.rel).toContain("noopener");

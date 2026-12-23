@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 // Icons for the yoga-balles equipment list. Each is a 56px purple tile with a
 // simple drawing of the item. They are decorative: the item name is the text.
 
@@ -5,10 +7,7 @@ interface IconProps {
   className?: string;
 }
 
-const Tile = ({
-  className,
-  children,
-}: IconProps & { children: React.ReactNode }) => (
+const Tile = ({ className, children }: IconProps & { children: ReactNode }) => (
   <svg
     viewBox="0 0 56 56"
     width="56"
