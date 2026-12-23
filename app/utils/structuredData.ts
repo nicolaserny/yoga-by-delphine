@@ -6,7 +6,7 @@ import { siteUrl } from "~/utils/seo";
 
 const businessName = "Yoga by Delphine";
 const teacherName = "Delphine Leblanc";
-const businessId = `${siteUrl}/#business`;
+export const businessId = `${siteUrl}/#business`;
 // Same @id as the Person described on /about (ProfilePage).
 const teacherId = `${siteUrl}/about#delphine`;
 const scheduleUrl = `${siteUrl}/schedule`;
