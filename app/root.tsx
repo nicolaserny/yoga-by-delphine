@@ -9,7 +9,8 @@ import {
 } from "react-router";
 import { Layout, NavigationProgress } from "./components";
 import styles from "./tailwind.css?url";
-import { getUrl, siteUrl } from "./utils/seo";
+import { getUrl } from "./utils/seo";
+import { getBusinessStructuredData } from "./utils/structuredData";
 
 export const links: LinksFunction = () => [
   {
@@ -104,43 +105,7 @@ export default function App() {
           key="schema-markup"
           type="application/ld+json"
           dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "LocalBusiness",
-              "@id": `${siteUrl}/#business`,
-              name: "Yoga by Delphine",
-              description:
-                "Cours de yoga en ligne sur Zoom et en studio à Issy-les-Moulineaux",
-              image: `${siteUrl}/ogimage.png`,
-              url: siteUrl,
-              address: {
-                "@type": "PostalAddress",
-                streetAddress: "64 promenade du Verger",
-                addressLocality: "Issy-les-Moulineaux",
-                postalCode: "92130",
-                addressCountry: "FR",
-              },
-              founder: {
-                "@type": "Person",
-                "@id": `${siteUrl}/about#delphine`,
-                name: "Delphine Leblanc",
-              },
-              priceRange: "€€",
-              openingHoursSpecification: [
-                {
-                  "@type": "OpeningHoursSpecification",
-                  dayOfWeek: [
-                    "Monday",
-                    "Tuesday",
-                    "Wednesday",
-                    "Thursday",
-                    "Friday",
-                  ],
-                  opens: "08:00",
-                  closes: "20:00",
-                },
-              ],
-            }),
+            __html: JSON.stringify(getBusinessStructuredData()),
           }}
         />
       </head>
