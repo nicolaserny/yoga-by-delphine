@@ -152,7 +152,7 @@ export default function GiftCardRoute() {
               >
                 <span
                   aria-hidden="true"
-                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-purple-100 text-sm font-semibold text-purple-700"
+                  className="flex size-[2rem] shrink-0 items-center justify-center rounded-full bg-purple-100 text-sm font-semibold text-purple-700"
                 >
                   {index + 1}
                 </span>
