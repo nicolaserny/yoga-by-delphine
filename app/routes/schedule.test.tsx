@@ -95,6 +95,28 @@ describe("ScheduleRoute", () => {
     ).toHaveAttribute("href", "/contact");
   });
 
+  it("keeps the association registration visible when there are no studio courses", async () => {
+    render(<ScheduleRoute />, {
+      path: "/schedule",
+      loader: () =>
+        coursesFixture.filter((course) => course.category !== "studio"),
+    });
+    const studio = within(
+      (await screen.findByRole("heading", { name: /en studio/i })).closest(
+        "section",
+      ) as HTMLElement,
+    );
+    expect(
+      studio.getByText(
+        /inscription à l'année auprès de l'association asepgi92/i,
+      ),
+    ).toBeVisible();
+    expect(
+      studio.getByRole("link", { name: /s'inscrire sur asepgi92\.fr/i }),
+    ).toBeVisible();
+    expect(studio.getByText(/aucun cours pour le moment/i)).toBeVisible();
+  });
+
   it("groups courses by month with the subscription first", async () => {
     render(<ScheduleRoute />, {
       path: "/schedule",
