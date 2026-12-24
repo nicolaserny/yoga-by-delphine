@@ -113,12 +113,11 @@ const BookingSection: React.FC<{
         </div>
       </div>
       <div className="flex w-full min-w-0 flex-col gap-3 lg:flex-1">
-        {courses.length === 0 ? (
+        {banner}
+        {courses.length === 0 && (
           <p className="rounded-xl border border-dashed border-gray-300 bg-white p-5 text-base leading-relaxed font-medium text-gray-800">
             Aucun cours pour le moment.
           </p>
-        ) : (
-          banner
         )}
         {groups.map((group) => (
           <React.Fragment key={group.key}>
