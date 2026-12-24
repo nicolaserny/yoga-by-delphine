@@ -131,7 +131,7 @@ function ContactRoute() {
               </div>
             </div>
             <Textarea
-              className="h-36"
+              className="h-[9rem]"
               maxLength={500}
               name="message"
               id="message"

@@ -95,7 +95,7 @@ function SentRoute() {
                     />
                   )}
                   <span
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 text-base font-semibold ${
+                    className={`flex size-[2.5rem] shrink-0 items-center justify-center rounded-full border-2 text-base font-semibold ${
                       isDone
                         ? "border-purple-600 bg-purple-600 text-white"
                         : "border-gray-300 bg-white text-gray-700"

@@ -79,7 +79,7 @@ const MobileMenu: React.FC<{
       >
         <DialogPanel aria-label="Menu">
           <button
-            className={`fixed top-6 right-8 -m-3 p-3 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 lg:top-12 lg:right-[5rem]`}
+            className={`fixed top-6 right-8 -m-3 p-3 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 lg:top-12 lg:right-20`}
             onClick={onDismiss}
           >
             <MenuIcon open={shown} />
@@ -87,11 +87,13 @@ const MobileMenu: React.FC<{
           </button>
           <span
             aria-hidden="true"
-            className="fixed top-7 left-8 font-sans text-xl font-semibold text-gray-800 transition duration-300 ease-out group-data-closed:opacity-0 motion-reduce:transition-none lg:top-12 lg:left-[5rem] lg:text-2xl"
+            className="fixed top-7 left-8 font-sans text-xl font-semibold text-gray-800 transition duration-300 ease-out group-data-closed:opacity-0 motion-reduce:transition-none lg:top-12 lg:left-20 lg:text-2xl"
           >
             Yoga <span className="text-purple-600">by</span> Delphine
           </span>
-          <ul className="block list-none pt-24">
+          {/* rem, not spacing units: the space under the logo must grow with
+              the text size, because the logo wraps when the text is enlarged. */}
+          <ul className="block list-none pt-[6rem]">
             <NavLink to="/" index={0} onDismiss={onDismiss}>
               Accueil
             </NavLink>

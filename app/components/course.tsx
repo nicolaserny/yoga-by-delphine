@@ -67,7 +67,7 @@ function formatTitleField(course: YogaProduct) {
 
 const DateBadge: React.FC<{ date: Date }> = ({ date }) => (
   <div
-    className="flex w-16 flex-col items-center rounded-lg bg-purple-100 px-1 py-2 text-purple-900 sm:w-[4.5rem]"
+    className="flex w-[4rem] flex-col items-center rounded-lg bg-purple-100 px-1 py-2 text-purple-900 sm:w-[4.5rem]"
     aria-hidden="true"
   >
     <span className="text-2xl leading-none font-bold">
@@ -84,7 +84,7 @@ const DateBadge: React.FC<{ date: Date }> = ({ date }) => (
 
 const TagBadge: React.FC<{ label: string }> = ({ label }) => (
   <div
-    className="flex h-16 w-16 items-center justify-center rounded-lg bg-purple-100 p-1 text-center text-xs leading-tight font-bold tracking-wide text-purple-900 uppercase sm:h-[4.5rem] sm:w-[4.5rem]"
+    className="flex size-[4rem] items-center justify-center rounded-lg bg-purple-100 p-1 text-center text-xs leading-tight font-bold tracking-wide text-purple-900 uppercase sm:size-[4.5rem]"
     aria-hidden="true"
   >
     {label}

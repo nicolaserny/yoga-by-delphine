@@ -54,7 +54,7 @@ const NavBar = () => {
 
   return (
     <nav className="relative flex w-full flex-nowrap items-center lg:items-baseline">
-      <div className="shrink-0 grow">
+      <div className="min-w-0 grow">
         <Link to="/">
           <span className="inline-block text-left align-baseline font-sans text-xl font-semibold text-gray-800 lg:text-2xl">
             Yoga <span className="text-purple-600">by</span> Delphine
@@ -99,7 +99,7 @@ const NavBar = () => {
       </ul>
       <button
         ref={burgerButtonRef}
-        className={`relative grow-0 self-end focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 xl:hidden`}
+        className={`relative shrink-0 grow-0 self-end focus:outline-hidden focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:ring-offset-2 xl:hidden`}
         onClick={() => {
           clearTimeout(blurTimerRef.current);
           setShowMobileMenu(true);
