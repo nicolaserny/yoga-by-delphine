@@ -1,6 +1,7 @@
 import { http, HttpResponse } from "msw";
 import { coursesShopifyResponse } from "~/../test/fixtures/shopify/coursesResponse";
 import { giftCardsShopifyResponse } from "~/../test/fixtures/shopify/giftCardsResponse";
+import { policyShopifyResponse } from "~/../test/fixtures/shopify/policyResponse";
 import {
   channelFeedXml,
   shortPracticesFeedXml,
@@ -37,6 +38,10 @@ export const handlers = [
 
       if (query.includes("getGiftCards")) {
         return HttpResponse.json(giftCardsShopifyResponse);
+      }
+
+      if (query.includes("getPolicy")) {
+        return HttpResponse.json(policyShopifyResponse);
       }
 
       if (query.includes("cartCreate")) {

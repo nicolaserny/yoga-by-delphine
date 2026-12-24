@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { getPolicyPath, policies } from "~/utils/policies";
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
@@ -161,6 +162,21 @@ const Footer = () => {
             <p className="text-center text-xs text-white/50 sm:text-left lg:text-sm">
               © {currentYear} Yoga by Delphine. Tous droits réservés.
             </p>
+            <nav aria-label="Informations légales">
+              <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:justify-end">
+                {policies.map(({ slug, title }) => (
+                  <li key={slug}>
+                    <Link
+                      to={getPolicyPath(slug)}
+                      className="inline-block rounded-sm py-1 text-xs text-white/60 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-purple-300 focus-visible:ring-offset-2 focus-visible:ring-offset-purple-900 focus-visible:outline-none lg:text-sm"
+                      prefetch="intent"
+                    >
+                      {title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
         </div>
       </div>

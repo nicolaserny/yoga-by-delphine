@@ -1,5 +1,6 @@
 import Footer from "./footer";
 import { render, screen, within } from "~/../test/test-utils";
+import { policies } from "~/utils/policies";
 
 const socialLinks = [
   {
@@ -67,6 +68,20 @@ describe("Footer", () => {
 
     for (const { name, href } of decouvrirLinks) {
       expect(nav.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+  });
+
+  it("links to the legal pages", () => {
+    render(<Footer />);
+    const nav = within(
+      screen.getByRole("navigation", { name: /informations légales/i }),
+    );
+
+    for (const { slug, title } of policies) {
+      expect(nav.getByRole("link", { name: title })).toHaveAttribute(
+        "href",
+        `/legal/${slug}`,
+      );
     }
   });
 
