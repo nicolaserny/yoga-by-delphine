@@ -1,4 +1,10 @@
-import { isShort, parsePlaylistItems, parseVideoTitle } from "./videos.server";
+import {
+  isShort,
+  parseFeed,
+  parsePlaylistItems,
+  parseVideoTitle,
+} from "./videos.server";
+import { channelFeedXml } from "~/../test/fixtures/youtube/feeds";
 
 describe("parseVideoTitle", () => {
   it("splits 'Style DDMMYYYY - thème - theme' titles", () => {
@@ -89,5 +95,23 @@ describe("isShort", () => {
     ["unknown", {}, false],
   ])("handles a video with a %s format", (_format, player, expected) => {
     expect(isShort({ id: "abc", player })).toBe(expected);
+  });
+});
+
+describe("parseFeed", () => {
+  it("leaves Shorts out", () => {
+    const ids = parseFeed(channelFeedXml).map((video) => video.id);
+
+    expect(ids).not.toContain("shortClip01");
+    expect(ids).toHaveLength(3);
+  });
+
+  it("ignores entries without an id, a title or a valid date", () => {
+    const xml = `<feed>
+      <entry><title>Sans identifiant</title><published>2026-01-01T00:00:00Z</published></entry>
+      <entry><yt:videoId>abc</yt:videoId><title>Date invalide</title><published>bientôt</published></entry>
+    </feed>`;
+
+    expect(parseFeed(xml)).toEqual([]);
   });
 });

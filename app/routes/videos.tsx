@@ -10,6 +10,7 @@ import {
 import { PageTitle } from "~/components";
 import Button from "~/components/button";
 import {
+  type VideoStatus,
   type YoutubeVideo,
   getVideosFromYoutube,
 } from "~/models/videos.server";
@@ -27,22 +28,24 @@ import {
 // CDN can keep it. Browsers always revalidate; Netlify's CDN serves a cached
 // copy for a day, then a stale one for up to another day while it refetches in
 // the background: a new video can take that long to appear. A deploy purges
-// it. When YouTube fails, the (partial) page is only cached for a minute so the
-// error does not stick.
+// it. A page built from the RSS feeds because the API failed is cached for an
+// hour, and a partial page for a minute only, so that errors do not stick.
 export const CDN_CACHE_CONTROL =
   "public, s-maxage=86400, stale-while-revalidate=86400";
+export const CDN_CACHE_CONTROL_ON_FALLBACK = "public, s-maxage=3600";
 export const CDN_CACHE_CONTROL_ON_ERROR = "public, s-maxage=60";
 const BROWSER_CACHE_CONTROL = "public, max-age=0, must-revalidate";
 const CDN_HEADER = "Netlify-CDN-Cache-Control";
+const cdnCacheControlByStatus: Record<VideoStatus, string> = {
+  complete: CDN_CACHE_CONTROL,
+  fallback: CDN_CACHE_CONTROL_ON_FALLBACK,
+  partial: CDN_CACHE_CONTROL_ON_ERROR,
+};
 
 export const loader = async () => {
   const videos = await getVideosFromYoutube();
   return data(videos, {
-    headers: {
-      [CDN_HEADER]: videos.complete
-        ? CDN_CACHE_CONTROL
-        : CDN_CACHE_CONTROL_ON_ERROR,
-    },
+    headers: { [CDN_HEADER]: cdnCacheControlByStatus[videos.status] },
   });
 };
 

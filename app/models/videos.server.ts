@@ -5,7 +5,9 @@ import { getValueFromEnv } from "~/utils/env";
 export const UPLOADS_PLAYLIST_ID = "UUpigWxuLqYqz0fGZnLJXilg";
 export const SHORT_PRACTICES_PLAYLIST_ID = "PLrA1rpsBgiV5jBr5Pu7jk46eAwePas0fm";
 const API_BASE_URL = "https://youtube.googleapis.com/youtube/v3";
-const API_TIMEOUT_MS = 5000;
+const RSS_URL = "https://www.youtube.com/feeds/videos.xml";
+// Up to three requests can follow each other: two to the API, one to RSS.
+const TIMEOUT_MS = 3000;
 // The most the API returns per page, for the same quota cost as one item. It
 // leaves enough classes to show once Shorts are left out.
 const PAGE_SIZE = 50;
@@ -21,12 +23,49 @@ export type YoutubeVideo = {
   thumbnailUrl: string;
 };
 
+/**
+ * - `complete`: everything comes from the YouTube API.
+ * - `fallback`: at least one list comes from the RSS feeds instead.
+ * - `partial`: a list is missing, or may contain Shorts.
+ */
+export type VideoStatus = "complete" | "fallback" | "partial";
+
 export type VideoLists = {
   latest: Array<YoutubeVideo>;
   short: Array<YoutubeVideo>;
-  /** False when something could not be loaded. */
-  complete: boolean;
+  status: VideoStatus;
 };
+
+const XML_ENTITIES: Record<string, string> = {
+  amp: "&",
+  lt: "<",
+  gt: ">",
+  quot: '"',
+  apos: "'",
+};
+
+function decodeXml(value: string): string {
+  return value.replace(
+    /&(#x[0-9a-f]+|#\d+|\w+);/gi,
+    (match, entity: string) => {
+      if (entity[0] === "#") {
+        const code =
+          entity[1].toLowerCase() === "x"
+            ? parseInt(entity.slice(2), 16)
+            : parseInt(entity.slice(1), 10);
+        return Number.isNaN(code) || code > 0x10ffff
+          ? match
+          : String.fromCodePoint(code);
+      }
+      return XML_ENTITIES[entity] ?? match;
+    },
+  );
+}
+
+function readTag(xml: string, tag: string): string | undefined {
+  const match = xml.match(new RegExp(`<${tag}>([\\s\\S]*?)</${tag}>`));
+  return match ? decodeXml(match[1]) : undefined;
+}
 
 const EMOJI = /\p{Extended_Pictographic}|\u200d|\ufe0f/gu;
 // Class dates are written in titles as DDMMYYYY (sometimes with a typo).
@@ -85,6 +124,22 @@ const dateFormatter = new Intl.DateTimeFormat("fr-FR", {
   timeZone: "Europe/Paris",
 });
 
+function toVideo(
+  id: string,
+  rawTitle: string,
+  publishedAt: string,
+): YoutubeVideo | null {
+  const published = new Date(publishedAt);
+  if (Number.isNaN(published.getTime())) return null;
+  return {
+    id,
+    ...parseVideoTitle(rawTitle),
+    publishedAt: published.toISOString(),
+    publishedLabel: dateFormatter.format(published),
+    thumbnailUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
+  };
+}
+
 // The parts of the YouTube Data API responses that the site uses.
 // https://developers.google.com/youtube/v3/docs/playlistItems
 export type PlaylistItem = {
@@ -117,19 +172,22 @@ export function parsePlaylistItems(
     ) {
       return [];
     }
-    const published = new Date(publishedAt);
-    if (Number.isNaN(published.getTime())) {
+    return toVideo(id, rawTitle, publishedAt) ?? [];
+  });
+}
+
+export function parseFeed(xml: string): Array<YoutubeVideo> {
+  const entries = xml.match(/<entry>[\s\S]*?<\/entry>/g) ?? [];
+  return entries.flatMap((entry) => {
+    const id = readTag(entry, "yt:videoId");
+    const rawTitle = readTag(entry, "title");
+    const publishedAt = readTag(entry, "published");
+    const link = entry.match(/<link rel="alternate" href="([^"]+)"/)?.[1] ?? "";
+    // Shorts are vertical clips: they do not fit the class player.
+    if (!id || !rawTitle || !publishedAt || link.includes("/shorts/")) {
       return [];
     }
-    return [
-      {
-        id,
-        ...parseVideoTitle(rawTitle),
-        publishedAt: published.toISOString(),
-        publishedLabel: dateFormatter.format(published),
-        thumbnailUrl: `https://i.ytimg.com/vi/${id}/hqdefault.jpg`,
-      },
-    ];
+    return toVideo(id, rawTitle, publishedAt) ?? [];
   });
 }
 
@@ -156,7 +214,7 @@ async function fetchFromYoutube<Item>(
     {
       // Sent as a header so that the key never appears in a logged URL.
       headers: { "X-Goog-Api-Key": apiKey },
-      signal: AbortSignal.timeout(API_TIMEOUT_MS),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
     },
   );
   if (!response.ok) {
@@ -172,50 +230,85 @@ async function fetchFromYoutube<Item>(
 const byNewest = (a: YoutubeVideo, b: YoutubeVideo) =>
   b.publishedAt.localeCompare(a.publishedAt);
 
-type Playlist = { videos: Array<YoutubeVideo>; complete: boolean };
+type Playlist = { videos: Array<YoutubeVideo>; status: VideoStatus };
 
-async function removeShorts(videos: Array<YoutubeVideo>): Promise<Playlist> {
-  try {
-    const formats = await fetchFromYoutube<VideoFormat>("videos", {
-      part: "player",
-      id: videos.map((video) => video.id).join(","),
-      // Without a maximum size, the API leaves out the player dimensions.
-      maxWidth: "640",
-    });
-    const shortIds = new Set(formats.filter(isShort).map(({ id }) => id));
-    return {
-      videos: videos.filter((video) => !shortIds.has(video.id)),
-      complete: true,
-    };
-  } catch (error) {
-    // Showing a Short for a minute is better than showing no video.
-    console.error("YouTube video formats failed", error);
-    return { videos, complete: false };
-  }
+// Playlists follow their own order, not always the publication date.
+const newestFirst = (videos: Array<YoutubeVideo>) =>
+  videos.sort(byNewest).slice(0, MAX_VIDEOS);
+
+async function fetchShortIds(
+  videos: Array<YoutubeVideo>,
+): Promise<Set<string | undefined>> {
+  const formats = await fetchFromYoutube<VideoFormat>("videos", {
+    part: "player",
+    id: videos.map((video) => video.id).join(","),
+    // Without a maximum size, the API leaves out the player dimensions.
+    maxWidth: "640",
+  });
+  return new Set(formats.filter(isShort).map(({ id }) => id));
 }
 
-async function fetchPlaylist(playlistId: string): Promise<Playlist> {
+async function fetchPlaylistFromApi(playlistId: string): Promise<Playlist> {
+  let videos: Array<YoutubeVideo> = [];
   try {
-    const items = await fetchFromYoutube<PlaylistItem>("playlistItems", {
-      part: "snippet,contentDetails,status",
-      playlistId,
-      maxResults: String(PAGE_SIZE),
-    });
-    const { videos, complete } = await removeShorts(parsePlaylistItems(items));
+    videos = parsePlaylistItems(
+      await fetchFromYoutube<PlaylistItem>("playlistItems", {
+        part: "snippet,contentDetails,status",
+        playlistId,
+        maxResults: String(PAGE_SIZE),
+      }),
+    );
+    if (videos.length > 0) {
+      const shortIds = await fetchShortIds(videos);
+      videos = videos.filter((video) => !shortIds.has(video.id));
+    }
     // An empty playlist is never expected here: treat it as a failure so it is
     // not cached for long.
     if (videos.length === 0) {
       throw new Error("The playlist has no videos");
     }
-    return {
-      // Playlists follow their own order, not always the publication date.
-      videos: videos.sort(byNewest).slice(0, MAX_VIDEOS),
-      complete,
-    };
+    return { videos: newestFirst(videos), status: "complete" };
   } catch (error) {
-    console.error(`YouTube playlist ${playlistId} failed`, error);
-    return { videos: [], complete: false };
+    console.error(`YouTube API: playlist ${playlistId} failed`, error);
+    // When only the Shorts check failed, the videos are still worth showing.
+    return { videos: newestFirst(videos), status: "partial" };
   }
+}
+
+async function fetchPlaylistFromRss(
+  playlistId: string,
+): Promise<Playlist | null> {
+  try {
+    const response = await fetch(
+      `${RSS_URL}?${new URLSearchParams({ playlist_id: playlistId })}`,
+      { signal: AbortSignal.timeout(TIMEOUT_MS) },
+    );
+    if (!response.ok) {
+      throw new Error(`The feed answered ${response.status}`);
+    }
+    const videos = parseFeed(await response.text());
+    // Never expected either (consent page, truncated body…).
+    if (videos.length === 0) {
+      throw new Error("The feed has no videos");
+    }
+    return { videos: newestFirst(videos), status: "fallback" };
+  } catch (error) {
+    console.error(`YouTube RSS: playlist ${playlistId} failed`, error);
+    return null;
+  }
+}
+
+// The RSS feeds need no key and have no quota, but they fail now and then: they
+// only replace the API when it does not answer.
+async function fetchPlaylist(playlistId: string): Promise<Playlist> {
+  const fromApi = await fetchPlaylistFromApi(playlistId);
+  if (fromApi.status === "complete") return fromApi;
+  return (await fetchPlaylistFromRss(playlistId)) ?? fromApi;
+}
+
+function worstStatus(statuses: Array<VideoStatus>): VideoStatus {
+  if (statuses.includes("partial")) return "partial";
+  return statuses.includes("fallback") ? "fallback" : "complete";
 }
 
 export async function getVideosFromYoutube(): Promise<VideoLists> {
@@ -226,6 +319,6 @@ export async function getVideosFromYoutube(): Promise<VideoLists> {
   return {
     latest: latest.videos,
     short: short.videos,
-    complete: latest.complete && short.complete,
+    status: worstStatus([latest.status, short.status]),
   };
 }

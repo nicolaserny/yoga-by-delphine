@@ -7,11 +7,17 @@ import {
   videoFormatsResponse,
 } from "~/../test/fixtures/youtube/api";
 import {
+  channelFeedXml,
+  shortPracticesFeedXml,
+} from "~/../test/fixtures/youtube/feeds";
+import {
   SHORT_PRACTICES_PLAYLIST_ID,
   UPLOADS_PLAYLIST_ID,
 } from "~/models/videos.server";
 
 export const YOUTUBE_API_URL = "https://youtube.googleapis.com/youtube/v3";
+
+export const YOUTUBE_RSS_URL = "https://www.youtube.com/feeds/videos.xml";
 
 const hasYoutubeApiKey = (request: Request) =>
   request.headers.get("X-Goog-Api-Key") === "test-youtube-key";
@@ -50,6 +56,17 @@ export const handlers = [
     return HttpResponse.json(
       videoFormatsResponse(params.get("id")?.split(",") ?? []),
     );
+  }),
+  // YouTube RSS feeds, the fallback when the API fails
+  http.get(YOUTUBE_RSS_URL, ({ request }) => {
+    switch (new URL(request.url).searchParams.get("playlist_id")) {
+      case UPLOADS_PLAYLIST_ID:
+        return HttpResponse.xml(channelFeedXml);
+      case SHORT_PRACTICES_PLAYLIST_ID:
+        return HttpResponse.xml(shortPracticesFeedXml);
+      default:
+        return new HttpResponse(null, { status: 404 });
+    }
   }),
   // Netlify form submissions are posted to a static file (see contact route)
   http.post(
@@ -110,11 +127,19 @@ export const handlers = [
   ),
 ];
 
+export const youtubeApiErrorHandler = http.get(
+  `${YOUTUBE_API_URL}/*`,
+  () => new HttpResponse(null, { status: 500 }),
+);
+
+export const youtubeRssErrorHandler = http.get(
+  YOUTUBE_RSS_URL,
+  () => new HttpResponse(null, { status: 503 }),
+);
+
 export const errorHandlers = [
-  http.get(
-    `${YOUTUBE_API_URL}/*`,
-    () => new HttpResponse(null, { status: 500 }),
-  ),
+  youtubeApiErrorHandler,
+  youtubeRssErrorHandler,
   http.post("https://:shopName.myshopify.com/api/:version/graphql.json", () => {
     return HttpResponse.json({
       errors: [{ message: "Internal server error" }],

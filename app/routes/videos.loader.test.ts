@@ -1,12 +1,17 @@
 import { http, HttpResponse } from "msw";
-import { CDN_CACHE_CONTROL_ON_ERROR, headers, loader } from "./videos";
+import { headers, loader } from "./videos";
 import { videosFixture } from "~/../test/fixtures/videos";
 import {
   playlistItem,
   shortPracticesResponse,
-  videoFormatsResponse,
 } from "~/../test/fixtures/youtube/api";
-import { YOUTUBE_API_URL, errorHandlers } from "~/../test/mocks/handlers";
+import {
+  YOUTUBE_API_URL,
+  YOUTUBE_RSS_URL,
+  errorHandlers,
+  youtubeApiErrorHandler,
+  youtubeRssErrorHandler,
+} from "~/../test/mocks/handlers";
 import { server } from "~/../test/mocks/server";
 import { SHORT_PRACTICES_PLAYLIST_ID } from "~/models/videos.server";
 
@@ -29,9 +34,18 @@ const routeHeaders = (result: LoaderResult) =>
     } as Parameters<typeof headers>[0]),
   );
 
+const cdnCacheControl = (result: LoaderResult) =>
+  routeHeaders(result).get("Netlify-CDN-Cache-Control");
+
+const noVideos = { latest: [], short: [], status: "partial" };
+
+const videoFormatsErrorHandler = http.get(
+  `${YOUTUBE_API_URL}/videos`,
+  () => new HttpResponse(null, { status: 500 }),
+);
+
 describe("videos loader", () => {
   afterEach(() => {
-    server.events.removeAllListeners();
     vi.unstubAllEnvs();
   });
 
@@ -53,19 +67,72 @@ describe("videos loader", () => {
     );
   });
 
-  it("returns empty lists and a short CDN cache when YouTube fails", async () => {
+  it("falls back to the RSS feeds when the API fails, cached for an hour", async () => {
+    server.use(youtubeApiErrorHandler);
+
+    const result = await callLoader();
+
+    expect(result.data).toEqual({ ...videosFixture, status: "fallback" });
+    expect(cdnCacheControl(result)).toBe("public, s-maxage=3600");
+  });
+
+  it("falls back to the RSS feeds when the API key is missing", async () => {
+    vi.stubEnv("YOUTUBE_API_KEY", "");
+
+    const result = await callLoader();
+
+    expect(result.data).toEqual({ ...videosFixture, status: "fallback" });
+  });
+
+  it("does not call the RSS feeds when the API answers", async () => {
+    const onRss = vi.fn();
+    server.use(http.get(YOUTUBE_RSS_URL, onRss));
+
+    await callLoader();
+
+    expect(onRss).not.toHaveBeenCalled();
+  });
+
+  it("uses the RSS feed only for the list that failed", async () => {
+    // Different titles tell which source each list comes from.
+    server.use(
+      http.get(`${YOUTUBE_API_URL}/playlistItems`, ({ request }) =>
+        new URL(request.url).searchParams.get("playlistId") ===
+        SHORT_PRACTICES_PLAYLIST_ID
+          ? HttpResponse.json({
+              items: [playlistItem("api", "Yoga", "2026-01-01T08:00:00Z")],
+            })
+          : new HttpResponse(null, { status: 503 }),
+      ),
+    );
+
+    const { latest, short, status } = (await callLoader()).data;
+
+    expect(latest).toEqual(videosFixture.latest);
+    expect(short.map(({ id }) => id)).toEqual(["api"]);
+    expect(status).toBe("fallback");
+  });
+
+  it("uses the RSS feeds, which flag Shorts, when the video formats cannot be loaded", async () => {
+    server.use(videoFormatsErrorHandler);
+
+    const result = await callLoader();
+
+    expect(result.data).toEqual({ ...videosFixture, status: "fallback" });
+  });
+
+  it("returns empty lists and a short CDN cache when the API and RSS both fail", async () => {
     server.use(...errorHandlers);
 
     const result = await callLoader();
 
-    expect(result.data).toEqual({ latest: [], short: [], complete: false });
-    expect(routeHeaders(result).get("Netlify-CDN-Cache-Control")).toBe(
-      CDN_CACHE_CONTROL_ON_ERROR,
-    );
+    expect(result.data).toEqual(noVideos);
+    expect(cdnCacheControl(result)).toBe("public, s-maxage=60");
   });
 
-  it("keeps the list that loaded when the other one fails, with a short CDN cache", async () => {
+  it("keeps the list that loaded when the other one fails everywhere", async () => {
     server.use(
+      youtubeRssErrorHandler,
       http.get(`${YOUTUBE_API_URL}/playlistItems`, ({ request }) =>
         new URL(request.url).searchParams.get("playlistId") ===
         SHORT_PRACTICES_PLAYLIST_ID
@@ -79,37 +146,43 @@ describe("videos loader", () => {
     expect(result.data).toEqual({
       latest: [],
       short: videosFixture.short,
-      complete: false,
+      status: "partial",
     });
-    expect(routeHeaders(result).get("Netlify-CDN-Cache-Control")).toBe(
-      CDN_CACHE_CONTROL_ON_ERROR,
-    );
+    expect(cdnCacheControl(result)).toBe("public, s-maxage=60");
   });
 
-  it("treats an empty playlist as a failure so it is not cached for long", async () => {
+  it("still shows the videos when only the list without formats is available", async () => {
+    server.use(videoFormatsErrorHandler, youtubeRssErrorHandler);
+
+    const result = await callLoader();
+
+    expect(result.data.latest).toHaveLength(4);
+    expect(result.data.short).toEqual(videosFixture.short);
+    expect(cdnCacheControl(result)).toBe("public, s-maxage=60");
+  });
+
+  it("treats empty playlists and feeds as failures", async () => {
     server.use(
       http.get(`${YOUTUBE_API_URL}/playlistItems`, () =>
         HttpResponse.json({ items: [] }),
       ),
+      http.get(YOUTUBE_RSS_URL, () => HttpResponse.xml("<feed></feed>")),
     );
 
-    const result = await callLoader();
-
-    expect(result.data).toEqual({ latest: [], short: [], complete: false });
-    expect(routeHeaders(result).get("Netlify-CDN-Cache-Control")).toBe(
-      CDN_CACHE_CONTROL_ON_ERROR,
-    );
+    expect((await callLoader()).data).toEqual(noVideos);
   });
 
-  it("fails without calling YouTube when the API key is missing", async () => {
-    vi.stubEnv("YOUTUBE_API_KEY", "");
-    const onRequest = vi.fn();
-    server.events.on("request:start", onRequest);
+  it("treats a playlist with only Shorts as a failure", async () => {
+    server.use(
+      youtubeRssErrorHandler,
+      http.get(`${YOUTUBE_API_URL}/playlistItems`, () =>
+        HttpResponse.json({
+          items: [playlistItem("shortClip01", "Clip", "2026-01-01T08:00:00Z")],
+        }),
+      ),
+    );
 
-    const result = await callLoader();
-
-    expect(result.data).toEqual({ latest: [], short: [], complete: false });
-    expect(onRequest).not.toHaveBeenCalled();
+    expect((await callLoader()).data).toEqual(noVideos);
   });
 
   it("shows at most 15 videos per list, newest first", async () => {
@@ -131,40 +204,5 @@ describe("videos loader", () => {
     expect(latest).toHaveLength(15);
     expect(latest[0].id).toBe("video20");
     expect(latest[14].id).toBe("video06");
-  });
-
-  it("still shows the videos when their formats cannot be loaded, with a short CDN cache", async () => {
-    server.use(
-      http.get(
-        `${YOUTUBE_API_URL}/videos`,
-        () => new HttpResponse(null, { status: 500 }),
-      ),
-    );
-
-    const result = await callLoader();
-
-    expect(result.data.latest).toHaveLength(4);
-    expect(result.data.short).toEqual(videosFixture.short);
-    expect(result.data.complete).toBe(false);
-    expect(routeHeaders(result).get("Netlify-CDN-Cache-Control")).toBe(
-      CDN_CACHE_CONTROL_ON_ERROR,
-    );
-  });
-
-  it("treats a playlist with only Shorts as a failure", async () => {
-    server.use(
-      http.get(`${YOUTUBE_API_URL}/playlistItems`, () =>
-        HttpResponse.json({
-          items: [playlistItem("shortClip01", "Clip", "2026-01-01T08:00:00Z")],
-        }),
-      ),
-      http.get(`${YOUTUBE_API_URL}/videos`, () =>
-        HttpResponse.json(videoFormatsResponse(["shortClip01"])),
-      ),
-    );
-
-    const result = await callLoader();
-
-    expect(result.data).toEqual({ latest: [], short: [], complete: false });
   });
 });

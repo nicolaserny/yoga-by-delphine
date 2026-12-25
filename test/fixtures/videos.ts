@@ -52,5 +52,5 @@ export const videosFixture: VideoLists = {
       thumbnailUrl: "https://i.ytimg.com/vi/Ha5i6OoZ-tc/hqdefault.jpg",
     },
   ],
-  complete: true,
+  status: "complete",
 };
