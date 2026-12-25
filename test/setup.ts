@@ -6,6 +6,7 @@ import { server } from "./mocks/server";
 process.env.SHOPIFY_DELEGATE_ACCESS_TOKEN = "test-storefront-token";
 process.env.SHOPIFY_ADMIN_API_PASSWORD = "test-admin-token";
 process.env.SHOP_NAME = "test-shop";
+process.env.YOUTUBE_API_KEY = "test-youtube-key";
 
 globalThis.Netlify = {
   env: {

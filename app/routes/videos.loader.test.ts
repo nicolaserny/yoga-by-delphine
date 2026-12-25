@@ -1,14 +1,10 @@
 import { http, HttpResponse } from "msw";
-import {
-  CDN_CACHE_CONTROL,
-  CDN_CACHE_CONTROL_ON_ERROR,
-  headers,
-  loader,
-} from "./videos";
+import { CDN_CACHE_CONTROL_ON_ERROR, headers, loader } from "./videos";
 import { videosFixture } from "~/../test/fixtures/videos";
-import { shortPracticesFeedXml } from "~/../test/fixtures/youtube/feeds";
-import { errorHandlers } from "~/../test/mocks/handlers";
+import { shortPracticesResponse } from "~/../test/fixtures/youtube/api";
+import { YOUTUBE_API_URL, errorHandlers } from "~/../test/mocks/handlers";
 import { server } from "~/../test/mocks/server";
+import { SHORT_PRACTICES_PLAYLIST_ID } from "~/models/videos.server";
 
 type LoaderResult = Awaited<ReturnType<typeof loader>>;
 
@@ -30,18 +26,18 @@ const routeHeaders = (result: LoaderResult) =>
   );
 
 describe("videos loader", () => {
-  it("returns the latest videos and short practices parsed from the YouTube feeds", async () => {
+  it("returns the latest videos and short practices from the YouTube API", async () => {
     const result = await callLoader();
 
     expect(result.data).toEqual(videosFixture);
   });
 
-  it("lets the CDN cache the page for an hour and serve it stale while it refreshes", async () => {
+  it("lets the CDN cache the page for a day and serve it stale while it refreshes", async () => {
     const result = await callLoader();
     const responseHeaders = routeHeaders(result);
 
     expect(responseHeaders.get("Netlify-CDN-Cache-Control")).toBe(
-      CDN_CACHE_CONTROL,
+      "public, s-maxage=86400, stale-while-revalidate=86400",
     );
     expect(responseHeaders.get("Cache-Control")).toBe(
       "public, max-age=0, must-revalidate",
@@ -59,11 +55,12 @@ describe("videos loader", () => {
     );
   });
 
-  it("keeps the feed that loaded when the other one fails, with a short CDN cache", async () => {
+  it("keeps the list that loaded when the other one fails, with a short CDN cache", async () => {
     server.use(
-      http.get("https://www.youtube.com/feeds/videos.xml", ({ request }) =>
-        new URL(request.url).searchParams.has("playlist_id")
-          ? HttpResponse.xml(shortPracticesFeedXml)
+      http.get(`${YOUTUBE_API_URL}/playlistItems`, ({ request }) =>
+        new URL(request.url).searchParams.get("playlistId") ===
+        SHORT_PRACTICES_PLAYLIST_ID
+          ? HttpResponse.json(shortPracticesResponse)
           : new HttpResponse(null, { status: 503 }),
       ),
     );
@@ -80,10 +77,10 @@ describe("videos loader", () => {
     );
   });
 
-  it("treats an empty feed as a failure so it is not cached for long", async () => {
+  it("treats an empty playlist as a failure so it is not cached for long", async () => {
     server.use(
-      http.get("https://www.youtube.com/feeds/videos.xml", () =>
-        HttpResponse.xml("<feed></feed>"),
+      http.get(`${YOUTUBE_API_URL}/playlistItems`, () =>
+        HttpResponse.json({ items: [] }),
       ),
     );
 
@@ -93,5 +90,18 @@ describe("videos loader", () => {
     expect(routeHeaders(result).get("Netlify-CDN-Cache-Control")).toBe(
       CDN_CACHE_CONTROL_ON_ERROR,
     );
+  });
+
+  it("fails without calling YouTube when the API key is missing", async () => {
+    vi.stubEnv("YOUTUBE_API_KEY", "");
+    const onRequest = vi.fn();
+    server.events.on("request:start", onRequest);
+
+    const result = await callLoader();
+
+    expect(result.data).toEqual({ latest: [], short: [], complete: false });
+    expect(onRequest).not.toHaveBeenCalled();
+    server.events.removeAllListeners();
+    vi.unstubAllEnvs();
   });
 });

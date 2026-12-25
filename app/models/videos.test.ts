@@ -1,5 +1,4 @@
-import { parseFeed, parseVideoTitle } from "./videos.server";
-import { channelFeedXml } from "~/../test/fixtures/youtube/feeds";
+import { isShort, parsePlaylistItems, parseVideoTitle } from "./videos.server";
 
 describe("parseVideoTitle", () => {
   it("splits 'Style DDMMYYYY - thème - theme' titles", () => {
@@ -50,20 +49,45 @@ describe("parseVideoTitle", () => {
   });
 });
 
-describe("parseFeed", () => {
-  it("leaves Shorts out", () => {
-    const ids = parseFeed(channelFeedXml).map((video) => video.id);
+describe("parsePlaylistItems", () => {
+  const item = {
+    snippet: { title: "Yoga mini routine" },
+    contentDetails: {
+      videoId: "abc",
+      videoPublishedAt: "2026-01-01T00:00:00Z",
+    },
+    status: { privacyStatus: "public" },
+  };
 
-    expect(ids).not.toContain("shortClip01");
-    expect(ids).toHaveLength(3);
+  it("ignores items without an id, a title or a valid date", () => {
+    expect(parsePlaylistItems([item])).toHaveLength(1);
+    expect(
+      parsePlaylistItems([
+        {},
+        { ...item, snippet: {} },
+        { ...item, contentDetails: { videoId: "abc" } },
+        {
+          ...item,
+          contentDetails: { videoId: "abc", videoPublishedAt: "bientôt" },
+        },
+      ]),
+    ).toEqual([]);
   });
 
-  it("ignores entries without an id, a title or a valid date", () => {
-    const xml = `<feed>
-      <entry><title>Sans identifiant</title><published>2026-01-01T00:00:00Z</published></entry>
-      <entry><yt:videoId>abc</yt:videoId><title>Date invalide</title><published>bientôt</published></entry>
-    </feed>`;
+  it("leaves unlisted videos out", () => {
+    expect(
+      parsePlaylistItems([{ ...item, status: { privacyStatus: "unlisted" } }]),
+    ).toEqual([]);
+  });
+});
 
-    expect(parseFeed(xml)).toEqual([]);
+describe("isShort", () => {
+  it.each([
+    ["vertical", { embedWidth: "640", embedHeight: "1138" }, true],
+    ["square", { embedWidth: "640", embedHeight: "640" }, true],
+    ["horizontal", { embedWidth: "640", embedHeight: "360" }, false],
+    ["unknown", {}, false],
+  ])("handles a video with a %s format", (_format, player, expected) => {
+    expect(isShort({ id: "abc", player })).toBe(expected);
   });
 });

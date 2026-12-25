@@ -25,11 +25,11 @@ import {
 
 // The page only shows public YouTube data, identical for every visitor, so the
 // CDN can keep it. Browsers always revalidate; Netlify's CDN serves a cached
-// copy for an hour, then a stale one for up to a day while it refetches in the
-// background. A deploy purges it. When a feed fails, the (partial) page is
+// copy for a day (new videos are rare), then a stale one for up to another day
+// while it refetches in the background. A deploy purges it. When a list fails, the (partial) page is
 // only cached for a minute so the error does not stick.
 export const CDN_CACHE_CONTROL =
-  "public, s-maxage=3600, stale-while-revalidate=86400";
+  "public, s-maxage=86400, stale-while-revalidate=86400";
 export const CDN_CACHE_CONTROL_ON_ERROR = "public, s-maxage=60";
 const BROWSER_CACHE_CONTROL = "public, max-age=0, must-revalidate";
 const CDN_HEADER = "Netlify-CDN-Cache-Control";
