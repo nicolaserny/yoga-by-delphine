@@ -13,6 +13,7 @@ export default [
   route("/schedule", "./routes/schedule.tsx"),
   route("/videos", "./routes/videos.tsx"),
   route("/yoga-balles", "./routes/yoga-balles.tsx"),
+  route("/legal/:policy", "./routes/legal.$policy.tsx"),
   route("/sent", "./routes/sent.tsx"),
   route("/error", "./routes/error.tsx"),
 

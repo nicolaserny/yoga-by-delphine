@@ -31,6 +31,15 @@ describe("ContactRoute", () => {
     expect(screen.getByLabelText("Message")).toBeVisible();
   });
 
+  it("links to the privacy policy", async () => {
+    render(<ContactRoute />, { path: "/contact" });
+    expect(
+      await screen.findByRole("link", {
+        name: /politique de confidentialité/i,
+      }),
+    ).toHaveAttribute("href", "/legal/confidentialite");
+  });
+
   it("has required fields", async () => {
     render(<ContactRoute />, { path: "/contact" });
     await screen.findByRole("heading", { name: /me contacter/i });

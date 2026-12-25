@@ -31,7 +31,6 @@ export async function postToShopify<ResponseDataType, VariablesType = object>({
   invariant(storefrontAccessToken, "The storefront api token is required");
   const shopName = getValueFromEnv("SHOP_NAME");
   invariant(shopName, "The shop name is required");
-  console.log("buyerIP", buyerIP);
   try {
     const response = await fetch(
       `https://${shopName}.myshopify.com/api/${ShopifyApiVersion}/graphql.json`,

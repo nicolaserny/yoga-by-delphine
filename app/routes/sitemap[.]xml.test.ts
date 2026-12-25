@@ -23,5 +23,6 @@ describe("sitemap.xml", () => {
     const xml = buildSitemap(sitemapPaths);
     expect(xml).not.toContain("/sent");
     expect(xml).not.toContain("/error");
+    expect(xml).not.toContain("/legal");
   });
 });

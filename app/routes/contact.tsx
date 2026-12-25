@@ -1,9 +1,11 @@
 import React from "react";
-import { type MetaFunction, useNavigate } from "react-router";
+import { type MetaFunction, Link, useNavigate } from "react-router";
+import AnchorLink from "~/components/anchorLink";
 import Button from "~/components/button";
 import Input from "~/components/input";
 import Label from "~/components/label";
 import Textarea from "~/components/textarea";
+import { getPolicyPath } from "~/utils/policies";
 import { getSeo, getUrl } from "~/utils/seo";
 
 export const meta: MetaFunction = ({ location }) => [
@@ -139,6 +141,17 @@ function ContactRoute() {
               required={true}
             />
           </div>
+          <p className="mb-5 text-sm leading-normal text-gray-700">
+            Vos informations servent à répondre à votre message. Voir la{" "}
+            <AnchorLink
+              as={Link}
+              to={getPolicyPath("confidentialite")}
+              size="small"
+            >
+              politique de confidentialité
+            </AnchorLink>
+            .
+          </p>
           <div className="flex md:justify-end">
             <Button
               variant="solid"
