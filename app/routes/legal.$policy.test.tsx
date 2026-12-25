@@ -1,3 +1,4 @@
+import { http, HttpResponse } from "msw";
 import LegalRoute, { loader, meta } from "./legal.$policy";
 import { policyHtmlFixture } from "~/../test/fixtures/policy";
 import { errorHandlers } from "~/../test/mocks/handlers";
@@ -29,11 +30,24 @@ describe("legal loader", () => {
     expect(result.init?.status).toBe(404);
   });
 
+  it("answers 404 when the policy is not filled in in Shopify", async () => {
+    server.use(
+      http.post(
+        "https://:shopName.myshopify.com/api/:version/graphql.json",
+        () => HttpResponse.json({ data: { shop: { policy: null } } }),
+      ),
+    );
+    const result = await load("mentions-legales");
+
+    expect(result.data).toBeNull();
+    expect(result.init?.status).toBe(404);
+  });
+
   it("answers 503 when Shopify fails", async () => {
     server.use(...errorHandlers);
     const result = await load("mentions-legales");
 
-    expect(result.data).toEqual({ title: "Mentions légales", html: null });
+    expect(result.data).toEqual({ title: "Mentions légales", html: undefined });
     expect(result.init?.status).toBe(503);
   });
 });
@@ -57,7 +71,7 @@ describe("legal page", () => {
 
   it("offers to get in touch when the text is unavailable", async () => {
     render(<LegalRoute />, {
-      loader: () => ({ title: "Mentions légales", html: null }),
+      loader: () => ({ title: "Mentions légales", html: undefined }),
     });
 
     expect(

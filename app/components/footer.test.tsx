@@ -4,15 +4,15 @@ import { policies } from "~/utils/policies";
 
 const socialLinks = [
   {
-    label: "Instagram de Delphine",
+    label: "Instagram de Delphine (nouvel onglet)",
     href: "https://www.instagram.com/delphineleblancyoga/",
   },
   {
-    label: "Chaîne YouTube de Delphine",
+    label: "Chaîne YouTube de Delphine (nouvel onglet)",
     href: "https://www.youtube.com/@delphineleblancyoga",
   },
   {
-    label: "Page Facebook de Delphine",
+    label: "Page Facebook de Delphine (nouvel onglet)",
     href: "https://www.facebook.com/delphineleblancyoga",
   },
 ];

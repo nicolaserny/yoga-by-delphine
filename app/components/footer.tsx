@@ -7,7 +7,7 @@ const Footer = () => {
   const socialLinks = [
     {
       href: "https://www.instagram.com/delphineleblancyoga/",
-      label: "Instagram de Delphine",
+      label: "Instagram de Delphine (nouvel onglet)",
       icon: (
         <svg
           viewBox="0 0 24 24"
@@ -24,7 +24,7 @@ const Footer = () => {
     },
     {
       href: "https://www.youtube.com/@delphineleblancyoga",
-      label: "Chaîne YouTube de Delphine",
+      label: "Chaîne YouTube de Delphine (nouvel onglet)",
       icon: (
         <svg
           viewBox="0 0 24 24"
@@ -41,7 +41,7 @@ const Footer = () => {
     },
     {
       href: "https://www.facebook.com/delphineleblancyoga",
-      label: "Page Facebook de Delphine",
+      label: "Page Facebook de Delphine (nouvel onglet)",
       icon: (
         <svg
           viewBox="0 0 24 24"
@@ -80,7 +80,7 @@ const Footer = () => {
   ];
 
   const linkClass =
-    "flex min-h-11 items-center rounded-sm text-purple-200 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-purple-300 focus-visible:outline-none";
+    "flex min-h-11 items-center rounded-sm text-purple-200 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-purple-300 focus-visible:outline-hidden";
 
   return (
     <footer
@@ -89,8 +89,8 @@ const Footer = () => {
     >
       <div className="mx-8 lg:mx-20 xl:mx-0">
         <div className="width-constraints">
-          <div className="grid grid-cols-2 gap-x-6 gap-y-7 border-b border-purple-700 pb-4 md:grid-cols-[2fr_1fr_1fr] md:gap-x-10 md:pb-6 lg:gap-x-16 lg:pb-8">
-            <div className="col-span-2 flex flex-col gap-3 md:col-span-1 md:gap-4">
+          <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.25rem),1fr))] gap-x-6 gap-y-7 border-b border-purple-700 pb-4 md:grid-cols-[2fr_1fr_1fr] md:gap-x-10 md:pb-6 lg:gap-x-16 lg:pb-8">
+            <div className="col-span-full flex flex-col gap-3 md:col-span-1 md:gap-4">
               <span className="font-sans text-xl font-semibold text-white md:text-2xl">
                 Yoga <span className="text-purple-300">by</span> Delphine
               </span>
@@ -104,7 +104,7 @@ const Footer = () => {
                       href={social.href}
                       target="_blank"
                       rel="noreferrer noopener"
-                      className="flex h-11 w-11 items-center justify-center rounded-full bg-purple-700 text-white transition-colors hover:bg-purple-500 focus-visible:ring-2 focus-visible:ring-purple-300 focus-visible:ring-offset-2 focus-visible:ring-offset-purple-900 focus-visible:outline-none"
+                      className="flex h-11 w-11 items-center justify-center rounded-full bg-purple-700 text-white transition-colors hover:bg-purple-500 focus-visible:ring-2 focus-visible:ring-purple-300 focus-visible:ring-offset-2 focus-visible:ring-offset-purple-900 focus-visible:outline-hidden"
                       aria-label={social.label}
                     >
                       {social.icon}
@@ -136,9 +136,9 @@ const Footer = () => {
             ))}
           </div>
 
-          <div className="flex flex-col gap-3 pt-2 md:flex-row-reverse md:items-center md:justify-between md:gap-6 md:pt-3">
+          <div className="flex flex-col gap-3 pt-2 md:flex-row-reverse md:flex-wrap md:items-center md:justify-between md:gap-6 md:pt-3">
             <nav aria-label="Informations légales">
-              <ul className="grid grid-cols-2 gap-x-6 md:flex lg:gap-x-7">
+              <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,7.25rem),1fr))] gap-x-6 md:flex md:flex-wrap lg:gap-x-7">
                 {policies.map(({ slug, shortTitle }) => (
                   <li key={slug}>
                     <Link
@@ -152,7 +152,7 @@ const Footer = () => {
                 ))}
               </ul>
             </nav>
-            <p className="text-sm text-purple-200">
+            <p className="shrink-0 text-sm text-purple-200">
               © {currentYear} Yoga by Delphine
             </p>
           </div>
