@@ -24,7 +24,7 @@ const Footer = () => {
     },
     {
       href: "https://www.youtube.com/@delphineleblancyoga",
-      label: "Chaine YouTube de Delphine",
+      label: "Chaîne YouTube de Delphine",
       icon: (
         <svg
           viewBox="0 0 24 24"
@@ -58,125 +58,103 @@ const Footer = () => {
     },
   ];
 
-  const courseLinks = [
-    { to: "/schedule", label: "Programme" },
-    { to: "/gift-cards", label: "Cartes-cadeaux" },
-    { to: "/yoga-balles", label: "Yoga-balles" },
+  const columns = [
+    {
+      title: "Cours",
+      label: "Navigation des cours",
+      links: [
+        { to: "/schedule", label: "Programme" },
+        { to: "/gift-cards", label: "Cartes-cadeaux" },
+        { to: "/yoga-balles", label: "Yoga-balles" },
+      ],
+    },
+    {
+      title: "Découvrir",
+      label: "Navigation de découverte",
+      links: [
+        { to: "/about", label: "À propos" },
+        { to: "/videos", label: "Vidéos" },
+        { to: "/contact", label: "Contact" },
+      ],
+    },
   ];
 
-  const discoverLinks = [
-    { to: "/about", label: "À propos" },
-    { to: "/videos", label: "Vidéos" },
-    { to: "/contact", label: "Contact" },
-  ];
+  const linkClass =
+    "flex min-h-11 items-center rounded-sm text-purple-200 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-purple-300 focus-visible:outline-none";
 
   return (
     <footer
-      className="to-purple-1000 relative w-full bg-gradient-to-b from-purple-900 pt-12 pb-6 md:pt-16 md:pb-8"
-      role="contentinfo"
-      aria-label="Footer"
+      className="to-purple-1000 w-full bg-gradient-to-b from-purple-900 pt-9 pb-5 md:pt-12 lg:pt-14 lg:pb-6"
+      aria-label="Pied de page"
     >
-      {/* Decorative top border */}
-      <div
-        className="absolute top-0 left-1/2 h-px w-[90%] max-w-4xl -translate-x-1/2 bg-gradient-to-r from-transparent via-purple-300 to-transparent lg:w-[80%]"
-        aria-hidden="true"
-      />
-
       <div className="mx-8 lg:mx-20 xl:mx-0">
         <div className="width-constraints">
-          <div className="grid grid-cols-1 gap-8 border-b border-white/10 pb-8 md:grid-cols-[1.5fr_1fr] md:gap-10 lg:grid-cols-[1.8fr_1fr_1fr] lg:gap-16">
-            {/* Brand Column */}
-            <div>
-              <div className="mb-3 md:mb-4">
-                <span className="font-sans text-xl font-semibold text-white lg:text-2xl">
-                  Yoga <span className="text-purple-300">by</span> Delphine
-                </span>
-              </div>
-              <p className="mb-4 max-w-md text-sm leading-relaxed text-white/70 md:mb-6 lg:text-base">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-7 border-b border-purple-700 pb-4 md:grid-cols-[2fr_1fr_1fr] md:gap-x-10 md:pb-6 lg:gap-x-16 lg:pb-8">
+            <div className="col-span-2 flex flex-col gap-3 md:col-span-1 md:gap-4">
+              <span className="font-sans text-xl font-semibold text-white md:text-2xl">
+                Yoga <span className="text-purple-300">by</span> Delphine
+              </span>
+              <p className="text-base leading-normal text-balance text-purple-200">
                 Le yoga qui vous fait bouger, respirer et briller
               </p>
-
-              {/* Social Links */}
-              <div
-                className="flex items-center gap-3"
-                aria-label="Réseaux sociaux"
-              >
+              <ul className="flex gap-3" aria-label="Réseaux sociaux">
                 {socialLinks.map((social) => (
-                  <a
-                    key={social.label}
-                    href={social.href}
-                    target="_blank"
-                    rel="noreferrer noopener"
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white/80 transition-all duration-300 ease-out hover:scale-110 hover:border-transparent hover:bg-purple-400 hover:text-white focus-visible:ring-2 focus-visible:ring-purple-300 focus-visible:ring-offset-2 focus-visible:ring-offset-purple-900 focus-visible:outline-none lg:h-11 lg:w-11"
-                    aria-label={social.label}
-                  >
-                    {social.icon}
-                  </a>
+                  <li key={social.label}>
+                    <a
+                      href={social.href}
+                      target="_blank"
+                      rel="noreferrer noopener"
+                      className="flex h-11 w-11 items-center justify-center rounded-full bg-purple-700 text-white transition-colors hover:bg-purple-500 focus-visible:ring-2 focus-visible:ring-purple-300 focus-visible:ring-offset-2 focus-visible:ring-offset-purple-900 focus-visible:outline-none"
+                      aria-label={social.label}
+                    >
+                      {social.icon}
+                    </a>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
 
-            {/* Navigation - Cours */}
-            <nav aria-label="Navigation des cours">
-              <h3 className="mb-5 text-xs font-semibold tracking-wide text-white uppercase lg:text-sm">
-                Cours
-              </h3>
-              <ul className="space-y-3">
-                {courseLinks.map((link) => (
-                  <li key={link.to}>
-                    <Link
-                      to={link.to}
-                      className="inline-block rounded-sm text-sm text-white/60 transition-all duration-300 hover:pl-1 hover:text-white focus-visible:ring-2 focus-visible:ring-purple-300 focus-visible:ring-offset-2 focus-visible:ring-offset-purple-900 focus-visible:outline-none md:text-base"
-                      prefetch="intent"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-
-            {/* Navigation - Découvrir */}
-            <nav aria-label="Navigation de découverte">
-              <h3 className="mb-5 text-xs font-semibold tracking-wide text-white uppercase lg:text-sm">
-                Découvrir
-              </h3>
-              <ul className="space-y-3">
-                {discoverLinks.map((link) => (
-                  <li key={link.to}>
-                    <Link
-                      to={link.to}
-                      className="inline-block rounded-sm text-sm text-white/60 transition-all duration-300 hover:pl-1 hover:text-white focus-visible:ring-2 focus-visible:ring-purple-300 focus-visible:ring-offset-2 focus-visible:ring-offset-purple-900 focus-visible:outline-none md:text-base"
-                      prefetch="intent"
-                    >
-                      {link.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            {columns.map(({ title, label, links }) => (
+              <nav key={title} aria-label={label}>
+                <h2 className="mb-2 text-base font-semibold text-white">
+                  {title}
+                </h2>
+                <ul>
+                  {links.map((link) => (
+                    <li key={link.to}>
+                      <Link
+                        to={link.to}
+                        className={`${linkClass} text-base lg:min-h-9`}
+                        prefetch="intent"
+                      >
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
           </div>
 
-          {/* Footer Bottom */}
-          <div className="flex flex-col items-center justify-center gap-3 pt-6 sm:flex-row sm:justify-between md:gap-4">
-            <p className="text-center text-xs text-white/50 sm:text-left lg:text-sm">
-              © {currentYear} Yoga by Delphine. Tous droits réservés.
-            </p>
+          <div className="flex flex-col gap-3 pt-2 md:flex-row-reverse md:items-center md:justify-between md:gap-6 md:pt-3">
             <nav aria-label="Informations légales">
-              <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:justify-end">
-                {policies.map(({ slug, title }) => (
+              <ul className="grid grid-cols-2 gap-x-6 md:flex lg:gap-x-7">
+                {policies.map(({ slug, shortTitle }) => (
                   <li key={slug}>
                     <Link
                       to={getPolicyPath(slug)}
-                      className="inline-block rounded-sm py-1 text-xs text-white/60 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-purple-300 focus-visible:ring-offset-2 focus-visible:ring-offset-purple-900 focus-visible:outline-none lg:text-sm"
+                      className={`${linkClass} text-sm`}
                       prefetch="intent"
                     >
-                      {title}
+                      {shortTitle}
                     </Link>
                   </li>
                 ))}
               </ul>
             </nav>
+            <p className="text-sm text-purple-200">
+              © {currentYear} Yoga by Delphine
+            </p>
           </div>
         </div>
       </div>

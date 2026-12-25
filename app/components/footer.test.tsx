@@ -8,7 +8,7 @@ const socialLinks = [
     href: "https://www.instagram.com/delphineleblancyoga/",
   },
   {
-    label: "Chaine YouTube de Delphine",
+    label: "Chaîne YouTube de Delphine",
     href: "https://www.youtube.com/@delphineleblancyoga",
   },
   {
@@ -33,7 +33,7 @@ describe("Footer", () => {
   it("renders the contentinfo landmark", () => {
     render(<Footer />);
     expect(
-      screen.getByRole("contentinfo", { name: /footer/i }),
+      screen.getByRole("contentinfo", { name: /pied de page/i }),
     ).toBeInTheDocument();
   });
 
@@ -77,8 +77,8 @@ describe("Footer", () => {
       screen.getByRole("navigation", { name: /informations légales/i }),
     );
 
-    for (const { slug, title } of policies) {
-      expect(nav.getByRole("link", { name: title })).toHaveAttribute(
+    for (const { slug, shortTitle } of policies) {
+      expect(nav.getByRole("link", { name: shortTitle })).toHaveAttribute(
         "href",
         `/legal/${slug}`,
       );
