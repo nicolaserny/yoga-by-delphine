@@ -185,7 +185,7 @@ describe("VideosRoute", () => {
   });
 
   it("points to the YouTube channel when no video could be loaded", async () => {
-    renderVideos({ latest: [], short: [], complete: false });
+    renderVideos({ latest: [], short: [], status: "partial" });
 
     expect(
       await screen.findByText(/les vidéos sont momentanément indisponibles/i),

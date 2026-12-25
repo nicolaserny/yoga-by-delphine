@@ -1,6 +1,6 @@
 import type { VideoLists } from "~/models/videos.server";
 
-/** What the videos loader returns for the feeds in `test/fixtures/youtube`. */
+/** What the videos loader returns for the responses in `test/fixtures/youtube`. */
 export const videosFixture: VideoLists = {
   latest: [
     {
@@ -52,5 +52,5 @@ export const videosFixture: VideoLists = {
       thumbnailUrl: "https://i.ytimg.com/vi/Ha5i6OoZ-tc/hqdefault.jpg",
     },
   ],
-  complete: true,
+  status: "complete",
 };

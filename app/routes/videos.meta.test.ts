@@ -34,7 +34,7 @@ describe("videos meta", () => {
   });
 
   it("adds no video data when YouTube returned nothing", () => {
-    const tags = getMeta({ latest: [], short: [], complete: false });
+    const tags = getMeta({ latest: [], short: [], status: "partial" });
 
     expect(tags?.some((tag) => "script:ld+json" in tag)).toBe(false);
   });
