@@ -5,6 +5,7 @@ import {
   playlistItem,
   shortPracticesResponse,
 } from "~/../test/fixtures/youtube/api";
+import { shortPracticesFeedXml } from "~/../test/fixtures/youtube/feeds";
 import {
   YOUTUBE_API_URL,
   YOUTUBE_RSS_URL,
@@ -159,6 +160,60 @@ describe("videos loader", () => {
     expect(result.data.latest).toHaveLength(4);
     expect(result.data.short).toEqual(videosFixture.short);
     expect(cdnCacheControl(result)).toBe("public, s-maxage=60");
+  });
+
+  it("only caches for a minute when one list comes from RSS and the other is missing", async () => {
+    server.use(
+      youtubeApiErrorHandler,
+      http.get(YOUTUBE_RSS_URL, ({ request }) =>
+        new URL(request.url).searchParams.get("playlist_id") ===
+        SHORT_PRACTICES_PLAYLIST_ID
+          ? HttpResponse.xml(shortPracticesFeedXml)
+          : new HttpResponse(null, { status: 503 }),
+      ),
+    );
+
+    const result = await callLoader();
+
+    expect(result.data).toEqual({
+      latest: [],
+      short: videosFixture.short,
+      status: "partial",
+    });
+    expect(cdnCacheControl(result)).toBe("public, s-maxage=60");
+  });
+
+  it("uses the RSS feeds when the API gives no video dimensions", async () => {
+    server.use(
+      http.get(`${YOUTUBE_API_URL}/videos`, () =>
+        HttpResponse.json({ items: [] }),
+      ),
+    );
+
+    const result = await callLoader();
+
+    expect(result.data).toEqual({ ...videosFixture, status: "fallback" });
+  });
+
+  it("does not follow redirects, which would forward the API key", async () => {
+    const onRedirect = vi.fn(() => HttpResponse.json({ items: [] }));
+    server.use(
+      http.get(`${YOUTUBE_API_URL}/playlistItems`, () =>
+        HttpResponse.redirect("https://elsewhere.example/", 302),
+      ),
+      http.get("https://elsewhere.example/", onRedirect),
+    );
+
+    const result = await callLoader();
+
+    expect(result.data.status).toBe("fallback");
+    expect(onRedirect).not.toHaveBeenCalled();
+  });
+
+  it("shares one CDN cache entry between tracking links", async () => {
+    const result = await callLoader();
+
+    expect(routeHeaders(result).get("Netlify-Vary")).toBe("query=_routes");
   });
 
   it("treats empty playlists and feeds as failures", async () => {

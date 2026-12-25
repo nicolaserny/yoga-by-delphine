@@ -50,6 +50,9 @@ export const loader = async () => {
 };
 
 export const headers: HeadersFunction = ({ loaderHeaders }) => ({
+  // One cache entry whatever the query string (?fbclid=…), as each miss costs
+  // YouTube quota. React Router uses `_routes` to ask for part of the data.
+  "Netlify-Vary": "query=_routes",
   "Cache-Control": BROWSER_CACHE_CONTROL,
   [CDN_HEADER]: loaderHeaders.get(CDN_HEADER) ?? CDN_CACHE_CONTROL_ON_ERROR,
 });

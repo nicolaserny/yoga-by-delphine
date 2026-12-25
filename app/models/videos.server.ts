@@ -214,6 +214,8 @@ async function fetchFromYoutube<Item>(
     {
       // Sent as a header so that the key never appears in a logged URL.
       headers: { "X-Goog-Api-Key": apiKey },
+      // A redirect would forward the key, even to another host.
+      redirect: "error",
       signal: AbortSignal.timeout(TIMEOUT_MS),
     },
   );
@@ -245,6 +247,10 @@ async function fetchShortIds(
     // Without a maximum size, the API leaves out the player dimensions.
     maxWidth: "640",
   });
+  // Without any dimensions, Shorts would silently pass for classes.
+  if (!formats.some(({ player }) => player?.embedWidth)) {
+    throw new Error("The API returned no video dimensions");
+  }
   return new Set(formats.filter(isShort).map(({ id }) => id));
 }
 
@@ -298,8 +304,9 @@ async function fetchPlaylistFromRss(
   }
 }
 
-// The RSS feeds need no key and have no quota, but they fail now and then: they
-// only replace the API when it does not answer.
+// The RSS feeds need no key and have no quota, but they fail now and then, and
+// only hold the first 15 videos in playlist order (the oldest ones, for the
+// short practices). They only replace the API when one of its calls fails.
 async function fetchPlaylist(playlistId: string): Promise<Playlist> {
   const fromApi = await fetchPlaylistFromApi(playlistId);
   if (fromApi.status === "complete") return fromApi;
