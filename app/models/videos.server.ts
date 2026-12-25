@@ -24,7 +24,7 @@ export type YoutubeVideo = {
 export type VideoLists = {
   latest: Array<YoutubeVideo>;
   short: Array<YoutubeVideo>;
-  /** False when at least one list could not be loaded. */
+  /** False when something could not be loaded. */
   complete: boolean;
 };
 
@@ -172,22 +172,10 @@ async function fetchFromYoutube<Item>(
 const byNewest = (a: YoutubeVideo, b: YoutubeVideo) =>
   b.publishedAt.localeCompare(a.publishedAt);
 
-async function fetchPlaylist(
-  playlistId: string,
-): Promise<Array<YoutubeVideo> | null> {
+type Playlist = { videos: Array<YoutubeVideo>; complete: boolean };
+
+async function removeShorts(videos: Array<YoutubeVideo>): Promise<Playlist> {
   try {
-    const videos = parsePlaylistItems(
-      await fetchFromYoutube<PlaylistItem>("playlistItems", {
-        part: "snippet,contentDetails,status",
-        playlistId,
-        maxResults: String(PAGE_SIZE),
-      }),
-    );
-    // An empty playlist is never expected here: treat it as a failure so it is
-    // not cached for long.
-    if (videos.length === 0) {
-      throw new Error("The playlist has no videos");
-    }
     const formats = await fetchFromYoutube<VideoFormat>("videos", {
       part: "player",
       id: videos.map((video) => video.id).join(","),
@@ -195,14 +183,38 @@ async function fetchPlaylist(
       maxWidth: "640",
     });
     const shortIds = new Set(formats.filter(isShort).map(({ id }) => id));
-    // Playlists follow their own order, not always the publication date.
-    return videos
-      .filter((video) => !shortIds.has(video.id))
-      .sort(byNewest)
-      .slice(0, MAX_VIDEOS);
+    return {
+      videos: videos.filter((video) => !shortIds.has(video.id)),
+      complete: true,
+    };
+  } catch (error) {
+    // Showing a Short for a minute is better than showing no video.
+    console.error("YouTube video formats failed", error);
+    return { videos, complete: false };
+  }
+}
+
+async function fetchPlaylist(playlistId: string): Promise<Playlist> {
+  try {
+    const items = await fetchFromYoutube<PlaylistItem>("playlistItems", {
+      part: "snippet,contentDetails,status",
+      playlistId,
+      maxResults: String(PAGE_SIZE),
+    });
+    const { videos, complete } = await removeShorts(parsePlaylistItems(items));
+    // An empty playlist is never expected here: treat it as a failure so it is
+    // not cached for long.
+    if (videos.length === 0) {
+      throw new Error("The playlist has no videos");
+    }
+    return {
+      // Playlists follow their own order, not always the publication date.
+      videos: videos.sort(byNewest).slice(0, MAX_VIDEOS),
+      complete,
+    };
   } catch (error) {
     console.error(`YouTube playlist ${playlistId} failed`, error);
-    return null;
+    return { videos: [], complete: false };
   }
 }
 
@@ -212,8 +224,8 @@ export async function getVideosFromYoutube(): Promise<VideoLists> {
     fetchPlaylist(SHORT_PRACTICES_PLAYLIST_ID),
   ]);
   return {
-    latest: latest ?? [],
-    short: short ?? [],
-    complete: latest !== null && short !== null,
+    latest: latest.videos,
+    short: short.videos,
+    complete: latest.complete && short.complete,
   };
 }

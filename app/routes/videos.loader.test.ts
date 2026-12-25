@@ -1,7 +1,11 @@
 import { http, HttpResponse } from "msw";
 import { CDN_CACHE_CONTROL_ON_ERROR, headers, loader } from "./videos";
 import { videosFixture } from "~/../test/fixtures/videos";
-import { shortPracticesResponse } from "~/../test/fixtures/youtube/api";
+import {
+  playlistItem,
+  shortPracticesResponse,
+  videoFormatsResponse,
+} from "~/../test/fixtures/youtube/api";
 import { YOUTUBE_API_URL, errorHandlers } from "~/../test/mocks/handlers";
 import { server } from "~/../test/mocks/server";
 import { SHORT_PRACTICES_PLAYLIST_ID } from "~/models/videos.server";
@@ -26,6 +30,11 @@ const routeHeaders = (result: LoaderResult) =>
   );
 
 describe("videos loader", () => {
+  afterEach(() => {
+    server.events.removeAllListeners();
+    vi.unstubAllEnvs();
+  });
+
   it("returns the latest videos and short practices from the YouTube API", async () => {
     const result = await callLoader();
 
@@ -101,7 +110,61 @@ describe("videos loader", () => {
 
     expect(result.data).toEqual({ latest: [], short: [], complete: false });
     expect(onRequest).not.toHaveBeenCalled();
-    server.events.removeAllListeners();
-    vi.unstubAllEnvs();
+  });
+
+  it("shows at most 15 videos per list, newest first", async () => {
+    const days = Array.from({ length: 20 }, (_, index) =>
+      String(index + 1).padStart(2, "0"),
+    );
+    server.use(
+      http.get(`${YOUTUBE_API_URL}/playlistItems`, () =>
+        HttpResponse.json({
+          items: days.map((day) =>
+            playlistItem(`video${day}`, "Yoga", `2026-01-${day}T08:00:00Z`),
+          ),
+        }),
+      ),
+    );
+
+    const { latest } = (await callLoader()).data;
+
+    expect(latest).toHaveLength(15);
+    expect(latest[0].id).toBe("video20");
+    expect(latest[14].id).toBe("video06");
+  });
+
+  it("still shows the videos when their formats cannot be loaded, with a short CDN cache", async () => {
+    server.use(
+      http.get(
+        `${YOUTUBE_API_URL}/videos`,
+        () => new HttpResponse(null, { status: 500 }),
+      ),
+    );
+
+    const result = await callLoader();
+
+    expect(result.data.latest).toHaveLength(4);
+    expect(result.data.short).toEqual(videosFixture.short);
+    expect(result.data.complete).toBe(false);
+    expect(routeHeaders(result).get("Netlify-CDN-Cache-Control")).toBe(
+      CDN_CACHE_CONTROL_ON_ERROR,
+    );
+  });
+
+  it("treats a playlist with only Shorts as a failure", async () => {
+    server.use(
+      http.get(`${YOUTUBE_API_URL}/playlistItems`, () =>
+        HttpResponse.json({
+          items: [playlistItem("shortClip01", "Clip", "2026-01-01T08:00:00Z")],
+        }),
+      ),
+      http.get(`${YOUTUBE_API_URL}/videos`, () =>
+        HttpResponse.json(videoFormatsResponse(["shortClip01"])),
+      ),
+    );
+
+    const result = await callLoader();
+
+    expect(result.data).toEqual({ latest: [], short: [], complete: false });
   });
 });

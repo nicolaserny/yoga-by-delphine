@@ -22,7 +22,14 @@ export const handlers = [
     if (!hasYoutubeApiKey(request)) {
       return new HttpResponse(null, { status: 403 });
     }
-    switch (new URL(request.url).searchParams.get("playlistId")) {
+    const params = new URL(request.url).searchParams;
+    if (
+      params.get("part") !== "snippet,contentDetails,status" ||
+      params.get("maxResults") !== "50"
+    ) {
+      return new HttpResponse(null, { status: 400 });
+    }
+    switch (params.get("playlistId")) {
       case UPLOADS_PLAYLIST_ID:
         return HttpResponse.json(uploadsResponse);
       case SHORT_PRACTICES_PLAYLIST_ID:
@@ -32,10 +39,13 @@ export const handlers = [
     }
   }),
   http.get(`${YOUTUBE_API_URL}/videos`, ({ request }) => {
-    const params = new URL(request.url).searchParams;
-    // Like YouTube, only give the player dimensions when a size is asked for.
-    if (!hasYoutubeApiKey(request) || !params.has("maxWidth")) {
+    if (!hasYoutubeApiKey(request)) {
       return new HttpResponse(null, { status: 403 });
+    }
+    const params = new URL(request.url).searchParams;
+    // YouTube only gives the player dimensions when a size is asked for.
+    if (params.get("part") !== "player" || params.get("maxWidth") !== "640") {
+      return new HttpResponse(null, { status: 400 });
     }
     return HttpResponse.json(
       videoFormatsResponse(params.get("id")?.split(",") ?? []),

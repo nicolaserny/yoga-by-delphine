@@ -82,13 +82,13 @@ Before you begin, ensure you have:
 
 Copy `.env.TEMPLATE` to `.env` and configure:
 
-| Variable                        | Description                           |
-| ------------------------------- | ------------------------------------- |
-| `SHOP_NAME`                     | Shopify store name (e.g., my-store)   |
-| `SHOPIFY_STOREFRONT_API_TOKEN`  | Storefront API access token           |
-| `SHOPIFY_ADMIN_API_PASSWORD`    | Admin API password                    |
-| `SHOPIFY_DELEGATE_ACCESS_TOKEN` | Storefront delegate access token      |
-| `YOUTUBE_API_KEY`               | YouTube Data API v3 key (videos page) |
+| Variable                        | Description                                                         |
+| ------------------------------- | ------------------------------------------------------------------- |
+| `SHOP_NAME`                     | Shopify store name (e.g., my-store)                                 |
+| `SHOPIFY_STOREFRONT_API_TOKEN`  | Storefront API access token                                         |
+| `SHOPIFY_ADMIN_API_PASSWORD`    | Admin API password                                                  |
+| `SHOPIFY_DELEGATE_ACCESS_TOKEN` | Storefront delegate access token                                    |
+| `YOUTUBE_API_KEY`               | YouTube Data API v3 key, restricted to that API but not to websites |
 
 ## 💻 Development
 
