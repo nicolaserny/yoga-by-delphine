@@ -10,7 +10,10 @@ import AnchorLink from "~/components/anchorLink";
 import Button from "~/components/button";
 import StudioBanner from "~/components/studioBanner";
 import { type YogaProduct, getCoursesFromApi } from "~/models/courses.server";
-import { type ScheduledCourse, getCalendarEvent } from "~/utils/calendar";
+import {
+  type ScheduledCourse,
+  getUpcomingCalendarEvent,
+} from "~/utils/calendar";
 import { parseCourseDate } from "~/utils/date";
 import { getBuyerIP } from "~/utils/netlify-context";
 import { getSeo, getUrl } from "~/utils/seo";
@@ -41,7 +44,7 @@ function normalizeCourses(courses: Array<YogaProduct>): ScheduledCourse[] {
     datetime: parseCourseDate(course),
     // Built from the raw Shopify text: the parsed date above is in the
     // visitor's time zone, not in Paris time.
-    calendarEvent: getCalendarEvent(course),
+    calendarEvent: getUpcomingCalendarEvent(course),
   }));
 }
 

@@ -11,11 +11,15 @@ export const loader = async ({
   context,
   params,
 }: LoaderFunctionArgs): Promise<Response> => {
-  const id = /^(\d+)\.ics$/.exec(params.fileName ?? "")?.[1];
+  const id = /^(\d{1,20})\.ics$/.exec(params.fileName ?? "")?.[1];
   if (!id) {
     throw new Response("Not found", { status: 404 });
   }
   const courses = await getCoursesFromApi(getBuyerIP(context));
+  // The model returns an empty list when Shopify fails.
+  if (courses.length === 0) {
+    throw new Response("Service unavailable", { status: 503 });
+  }
   const event = courses
     .map(getCalendarEvent)
     .find((calendarEvent) => calendarEvent?.id === id);
@@ -26,6 +30,11 @@ export const loader = async ({
     headers: {
       "Content-Type": "text/calendar; charset=utf-8",
       "Content-Disposition": `inline; filename="yoga-${id}.ics"`,
+      // Same file for everyone: a short CDN cache spares Shopify calls. Errors
+      // are not cached.
+      "Cache-Control": "public, max-age=0, must-revalidate",
+      "Netlify-CDN-Cache-Control": "public, s-maxage=300",
+      "Netlify-Vary": "query=_routes",
       "X-Content-Type-Options": "nosniff",
       "X-Robots-Tag": "noindex",
     },

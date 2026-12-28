@@ -11,13 +11,13 @@ const callLoader = (fileName: string) =>
     }),
   );
 
-async function expectNotFound(fileName: string) {
+async function expectStatus(fileName: string, status: number) {
   try {
     await callLoader(fileName);
     expect.fail("Expected loader to throw");
   } catch (error) {
     expect(error).toBeInstanceOf(Response);
-    expect((error as Response).status).toBe(404);
+    expect((error as Response).status).toBe(status);
   }
 }
 
@@ -38,12 +38,12 @@ describe("api.calendar loader", () => {
   it.each(["999.ics", "458.ics", "456", "456.ics.exe", "abc.ics"])(
     "returns a 404 for %s",
     async (fileName) => {
-      await expectNotFound(fileName);
+      await expectStatus(fileName, 404);
     },
   );
 
-  it("returns a 404 when Shopify fails", async () => {
+  it("returns a 503 when Shopify fails", async () => {
     server.use(...errorHandlers);
-    await expectNotFound("456.ics");
+    await expectStatus("456.ics", 503);
   });
 });

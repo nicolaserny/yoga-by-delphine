@@ -2,6 +2,7 @@ import {
   buildIcs,
   getCalendarEvent,
   getGoogleCalendarUrl,
+  getUpcomingCalendarEvent,
   getOutlookCalendarUrl,
   type CalendarEvent,
 } from "./calendar";
@@ -74,6 +75,15 @@ describe("getCalendarEvent", () => {
   });
 });
 
+describe("getUpcomingCalendarEvent", () => {
+  it("keeps a class until it ends", () => {
+    const at = (now: string) =>
+      getUpcomingCalendarEvent(course(), new Date(now));
+    expect(at("2027-01-12T19:29:00Z")).not.toBeNull();
+    expect(at("2027-01-12T19:30:00Z")).toBeNull();
+  });
+});
+
 describe("calendar links", () => {
   it("pre-fills a Google Calendar event", () => {
     const url = new URL(getGoogleCalendarUrl(getEvent()));
@@ -136,6 +146,13 @@ describe("buildIcs", () => {
       String.raw`DESCRIPTION:Tapis\, brique\; \\ sangle\nATTENDEE:x\n`,
     );
     expect(ics).not.toMatch(/^ATTENDEE/m);
+  });
+
+  it("drops control characters and unusual line breaks", () => {
+    const description = "a\u0000b\u2028c\u0085d";
+    expect(unfold(buildIcs(getEvent({ description }), now))).toContain(
+      String.raw`DESCRIPTION:ab\nc\nd\n`,
+    );
   });
 
   it("folds lines at 75 bytes and ends them with CRLF", () => {

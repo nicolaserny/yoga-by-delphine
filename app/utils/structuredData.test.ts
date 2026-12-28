@@ -63,6 +63,7 @@ describe("parseDurationMinutes", () => {
   it("returns undefined when the duration is missing or unknown", () => {
     expect(parseDurationMinutes(undefined)).toBeUndefined();
     expect(parseDurationMinutes("variable")).toBeUndefined();
+    expect(parseDurationMinutes("99999999999999999 min")).toBeUndefined();
   });
 });
 

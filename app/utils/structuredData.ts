@@ -96,13 +96,22 @@ export function parseParisCourseDate(
   return { iso, instant };
 }
 
-/** "1 heure", "1h30", "60 min", "75 minutes" → minutes; undefined if unknown. */
-export function parseDurationMinutes(duration?: string): number | undefined {
-  if (!duration) return undefined;
+const maxDurationMinutes = 24 * 60;
+
+function readDurationMinutes(duration: string): number | undefined {
   const hours = /(\d+)\s*h(?:eures?)?\s*(\d+)?/i.exec(duration);
   if (hours) return Number(hours[1]) * 60 + Number(hours[2] ?? 0);
   const minutes = /(\d+)\s*min/i.exec(duration);
   return minutes ? Number(minutes[1]) : undefined;
+}
+
+/**
+ * "1 heure", "1h30", "60 min", "75 minutes" → minutes; undefined if unknown.
+ * More than a day is a typo: a huge value would make an invalid end date.
+ */
+export function parseDurationMinutes(duration?: string): number | undefined {
+  const minutes = duration ? readDurationMinutes(duration) : undefined;
+  return minutes && minutes > maxDurationMinutes ? undefined : minutes;
 }
 
 function formatParisEnd(startIso: string, durationMinutes: number): string {

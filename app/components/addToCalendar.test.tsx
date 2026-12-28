@@ -29,7 +29,9 @@ async function openMenu(overrides: Partial<YogaProduct> = {}) {
   });
   expect(button).toHaveAttribute("aria-expanded", "false");
   await user.click(button);
-  await screen.findByRole("dialog", { name: "Ajouter à l'agenda" });
+  expect(
+    await screen.findByRole("dialog", { name: "Ajouter à l'agenda" }),
+  ).toHaveAccessibleDescription(/ne réserve pas votre place/);
   return { user, button };
 }
 
@@ -59,6 +61,14 @@ describe("AddToCalendar", () => {
   it("does not show an end time when the duration is unknown", async () => {
     await openMenu({ duration: undefined });
     expect(screen.getByText(/12 janvier, 19h00$/)).toBeInTheDocument();
+  });
+
+  it("closes after a calendar is chosen", async () => {
+    const { user, button } = await openMenu();
+    const link = screen.getByRole("link", { name: /google agenda/i });
+    link.addEventListener("click", (event) => event.preventDefault());
+    await user.click(link);
+    expect(button).toHaveAttribute("aria-expanded", "false");
   });
 
   it("closes with Escape and gives the focus back to the button", async () => {

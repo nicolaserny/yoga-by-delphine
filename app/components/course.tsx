@@ -205,12 +205,13 @@ const Course: React.FC<{ course: ScheduledCourse; hideBuy?: boolean }> = ({
         </p>
       </div>
       {hideBuy && addToCalendar && (
-        <div className="col-span-full mt-3 border-t border-gray-100 pt-3 sm:col-auto sm:mt-0 sm:border-0 sm:pt-0">
+        <div className="col-span-full mt-3 border-t border-gray-100 pt-3 sm:col-auto sm:mt-0 sm:border-0 sm:pt-0 [&_button]:scroll-mt-20">
           {addToCalendar}
         </div>
       )}
       {!hideBuy && (
-        <div className="col-span-full mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-3 border-t border-gray-100 pt-3 sm:col-auto sm:mt-0 sm:flex-col sm:items-end sm:gap-4 sm:border-0 sm:pt-0">
+        // scroll-mt: keeps a focused button clear of the sticky filter bar.
+        <div className="col-span-full mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-3 border-t border-gray-100 pt-3 sm:col-auto sm:mt-0 sm:flex-col sm:items-end sm:gap-4 sm:border-0 sm:pt-0 [&_button]:scroll-mt-20">
           <div className="text-gray-1000 text-2xl leading-none font-bold xl:text-3xl">
             {course.price}
             <span className="text-base font-semibold xl:text-xl">&nbsp;€</span>

@@ -99,6 +99,15 @@ export function getCalendarEvent(course: YogaProduct): CalendarEvent | null {
   };
 }
 
+/** Same, but null once the class is over: the schedule can still list it. */
+export function getUpcomingCalendarEvent(
+  course: YogaProduct,
+  now: Date = new Date(),
+): CalendarEvent | null {
+  const event = getCalendarEvent(course);
+  return event && event.end > now ? event : null;
+}
+
 /** "2027-01-12T18:00:00.000Z" → "20270112T180000Z" */
 function formatUtc(date: Date): string {
   return date.toISOString().replace(/[-:]|\.\d{3}/g, "");
@@ -142,7 +151,8 @@ export function getIcsPath(event: CalendarEvent): string {
 function escapeIcsText(text: string): string {
   return text
     .replace(/[\\;,]/g, (char) => `\\${char}`)
-    .replace(/\r\n|\r|\n/g, "\\n");
+    .replace(/\r\n|[\r\n\u0085\u2028\u2029]/g, "\\n")
+    .replace(/\p{Cc}/gu, "");
 }
 
 /** RFC 5545: lines are at most 75 bytes; the next ones start with a space. */
@@ -171,7 +181,6 @@ export function buildIcs(event: CalendarEvent, now: Date = new Date()): string {
     "VERSION:2.0",
     "PRODID:-//Yoga by Delphine//Programme//FR",
     "CALSCALE:GREGORIAN",
-    "METHOD:PUBLISH",
     "BEGIN:VEVENT",
     // Stable, so adding the same class twice updates it instead.
     `UID:${event.id}@yogabydelphine.com`,
