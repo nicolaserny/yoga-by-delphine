@@ -36,6 +36,11 @@ async function openMenu(overrides: Partial<YogaProduct> = {}) {
 }
 
 describe("AddToCalendar", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+  });
+
   it("offers Google, Outlook and an .ics file", async () => {
     const { button } = await openMenu();
     expect(button).toHaveAttribute("aria-expanded", "true");
@@ -76,5 +81,36 @@ describe("AddToCalendar", () => {
     await user.keyboard("{Escape}");
     expect(button).toHaveAttribute("aria-expanded", "false");
     expect(button).toHaveFocus();
+  });
+
+  it.each([
+    ["under the button", 900, 100, { top: "152px", right: "100px" }],
+    [
+      "above it at the bottom of the screen",
+      900,
+      800,
+      { top: "auto", right: "100px" },
+    ],
+    [
+      "beside it on a phone in landscape",
+      340,
+      150,
+      { top: "32px", right: "152px" },
+    ],
+  ])("opens the menu %s", async (_, height, buttonTop, expected) => {
+    vi.stubGlobal("innerHeight", height);
+    vi.spyOn(document.documentElement, "clientWidth", "get").mockReturnValue(
+      844,
+    );
+    vi.spyOn(
+      HTMLButtonElement.prototype,
+      "getBoundingClientRect",
+    ).mockReturnValue(new DOMRect(700, buttonTop, 44, 44));
+    await openMenu();
+    const panel = screen.getByRole("list").parentElement as HTMLElement;
+    expect({
+      top: panel.style.getPropertyValue("--menu-top"),
+      right: panel.style.getPropertyValue("--menu-right"),
+    }).toEqual(expected);
   });
 });

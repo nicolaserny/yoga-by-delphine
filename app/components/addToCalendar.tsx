@@ -64,23 +64,44 @@ const optionClassName =
   "flex min-h-14 items-center justify-between gap-3 rounded-lg px-3 py-2 text-base font-semibold text-gray-900 no-underline hover:bg-purple-100 focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:outline-hidden sm:min-h-12 sm:text-sm";
 
 const menuGap = 8;
-// Enough for the whole menu at the default text size.
+// Enough for the whole menu, at the default text size of 16px.
 const menuHeight = 300;
 
 /**
- * Where the drop-down goes from the `sm` breakpoint up: under the button, or
- * above it when there is more room there.
+ * Where the drop-down goes from the `sm` breakpoint up: under the button, else
+ * above it, else beside it (phones in landscape). It is never squeezed next to
+ * the button: a cut menu looks like it has a single option.
  */
 function getMenuPosition(button: HTMLElement): React.CSSProperties {
-  const { top, bottom, right } = button.getBoundingClientRect();
-  const { clientWidth, clientHeight } = document.documentElement;
-  const spaceBelow = clientHeight - bottom;
-  const opensUp = spaceBelow < menuHeight && top > spaceBelow;
+  const { top, bottom, left, right } = button.getBoundingClientRect();
+  const { clientWidth } = document.documentElement;
+  const { innerHeight } = window;
+  const textScale =
+    parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1;
+  const neededHeight = menuHeight * textScale;
+
+  let menuTop = bottom + menuGap;
+  let menuRight = clientWidth - right;
+  if (menuTop + neededHeight > innerHeight) {
+    if (top - menuGap >= neededHeight) {
+      return {
+        "--menu-right": `${menuRight}px`,
+        "--menu-top": "auto",
+        "--menu-bottom": `${innerHeight - top + menuGap}px`,
+        "--menu-max-height": `${top - 2 * menuGap}px`,
+      } as React.CSSProperties;
+    }
+    menuTop = Math.max(
+      menuGap,
+      Math.min(top, innerHeight - neededHeight - menuGap),
+    );
+    menuRight = clientWidth - left + menuGap;
+  }
   return {
-    "--menu-right": `${clientWidth - right}px`,
-    "--menu-top": opensUp ? "auto" : `${bottom + menuGap}px`,
-    "--menu-bottom": opensUp ? `${clientHeight - top + menuGap}px` : "auto",
-    "--menu-max-height": `${(opensUp ? top : spaceBelow) - 2 * menuGap}px`,
+    "--menu-right": `${menuRight}px`,
+    "--menu-top": `${menuTop}px`,
+    "--menu-bottom": "auto",
+    "--menu-max-height": `${innerHeight - menuTop - menuGap}px`,
   } as React.CSSProperties;
 }
 
