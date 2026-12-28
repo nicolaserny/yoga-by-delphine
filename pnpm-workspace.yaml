@@ -9,11 +9,5 @@ allowBuilds:
 
 shamefullyHoist: true
 
-# TypeScript 7.1.2 (and its per-platform binaries) was published <24h before the
-# upgrade. Remove this exclusion once it has aged past the default window.
-minimumReleaseAgeExclude:
-  - "@typescript/*@7.1.2"
-  - typescript@7.1.2
-
 patchedDependencies:
   react-router@8.5.5: patches/react-router@8.5.5.patch
