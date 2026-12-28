@@ -85,7 +85,9 @@ describe("ScheduleRoute", () => {
       ) as HTMLElement,
     );
     expect(studio.getByText(/Vinyasa flow dynamique/i)).toBeVisible();
-    expect(studio.queryByRole("button")).toBeNull();
+    expect(
+      studio.queryByRole("button", { name: /réserver|acheter/i }),
+    ).toBeNull();
     expect(studio.queryByText("€", { exact: false })).toBeNull();
     expect(
       studio.getByRole("link", { name: /s'inscrire sur asepgi92\.fr/i }),
@@ -115,6 +117,20 @@ describe("ScheduleRoute", () => {
       studio.getByRole("link", { name: /s'inscrire sur asepgi92\.fr/i }),
     ).toBeVisible();
     expect(studio.getByText(/aucun cours pour le moment/i)).toBeVisible();
+  });
+
+  it("offers to add dated classes to a calendar, not subscriptions", async () => {
+    render(<ScheduleRoute />, {
+      path: "/schedule",
+      loader: () => coursesFixture,
+    });
+    const buttons = await screen.findAllByRole("button", {
+      name: /ajouter à l'agenda/i,
+    });
+    expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual([
+      "Ajouter à l'agenda : Hatha Yoga, samedi 15 mars à 09h00",
+      "Ajouter à l'agenda : Vinyasa, jeudi 20 mars à 18h30",
+    ]);
   });
 
   it("groups courses by month with the subscription first", async () => {

@@ -5,11 +5,11 @@ import { siteUrl } from "~/utils/seo";
 // (event rich results). Delphine's Person data lives on /about (ProfilePage).
 
 const businessName = "Yoga by Delphine";
-const teacherName = "Delphine Leblanc";
+export const teacherName = "Delphine Leblanc";
 export const businessId = `${siteUrl}/#business`;
 // Same @id as the Person described on /about (ProfilePage).
 const teacherId = `${siteUrl}/about#delphine`;
-const scheduleUrl = `${siteUrl}/schedule`;
+export const scheduleUrl = `${siteUrl}/schedule`;
 const logoUrl = `${siteUrl}/ogimage.png`;
 
 export const socialProfiles = [
@@ -18,7 +18,7 @@ export const socialProfiles = [
   "https://www.facebook.com/delphineleblancyoga",
 ];
 
-const studioAddress = {
+export const studioAddress = {
   "@type": "PostalAddress",
   streetAddress: "64 promenade du Verger",
   addressLocality: "Issy-les-Moulineaux",

@@ -2,7 +2,7 @@ import { compareAsc, format } from "date-fns";
 import { fr } from "date-fns/locale";
 import React from "react";
 import Course from "./course";
-import type { YogaProduct } from "~/models/courses.server";
+import type { ScheduledCourse } from "~/utils/calendar";
 import { getValidCourseDate } from "~/utils/date";
 
 type CourseGroup = {
@@ -10,10 +10,10 @@ type CourseGroup = {
   label: string;
   /** Heading kept for the document outline but hidden visually. */
   srOnlyLabel?: boolean;
-  courses: YogaProduct[];
+  courses: ScheduledCourse[];
 };
 
-function getUndatedLabel(courses: YogaProduct[]): string {
+function getUndatedLabel(courses: ScheduledCourse[]): string {
   if (courses.every((c) => c.type === "CARD")) {
     return "Cartes";
   }
@@ -28,9 +28,9 @@ function getUndatedLabel(courses: YogaProduct[]): string {
  * heading, then one
  * group per month: the monthly subscription first, then sessions by date.
  */
-function groupCourses(courses: YogaProduct[]): CourseGroup[] {
-  const undated: YogaProduct[] = [];
-  const byMonth = new Map<string, YogaProduct[]>();
+function groupCourses(courses: ScheduledCourse[]): CourseGroup[] {
+  const undated: ScheduledCourse[] = [];
+  const byMonth = new Map<string, ScheduledCourse[]>();
   for (const course of courses) {
     const date = getValidCourseDate(course);
     if (!date) {
@@ -80,7 +80,7 @@ function groupCourses(courses: YogaProduct[]): CourseGroup[] {
 const BookingSection: React.FC<{
   title: string;
   description: string | React.ReactElement;
-  courses: YogaProduct[];
+  courses: ScheduledCourse[];
   id?: string;
   banner?: React.ReactElement;
   hideBuy?: boolean;
