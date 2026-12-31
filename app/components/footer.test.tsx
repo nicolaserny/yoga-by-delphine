@@ -1,17 +1,18 @@
 import Footer from "./footer";
 import { render, screen, within } from "~/../test/test-utils";
+import { policies } from "~/utils/policies";
 
 const socialLinks = [
   {
-    label: "Instagram de Delphine",
+    label: "Instagram de Delphine (nouvel onglet)",
     href: "https://www.instagram.com/delphineleblancyoga/",
   },
   {
-    label: "Chaine YouTube de Delphine",
+    label: "Chaîne YouTube de Delphine (nouvel onglet)",
     href: "https://www.youtube.com/@delphineleblancyoga",
   },
   {
-    label: "Page Facebook de Delphine",
+    label: "Page Facebook de Delphine (nouvel onglet)",
     href: "https://www.facebook.com/delphineleblancyoga",
   },
 ];
@@ -32,7 +33,7 @@ describe("Footer", () => {
   it("renders the contentinfo landmark", () => {
     render(<Footer />);
     expect(
-      screen.getByRole("contentinfo", { name: /footer/i }),
+      screen.getByRole("contentinfo", { name: /pied de page/i }),
     ).toBeInTheDocument();
   });
 
@@ -67,6 +68,20 @@ describe("Footer", () => {
 
     for (const { name, href } of decouvrirLinks) {
       expect(nav.getByRole("link", { name })).toHaveAttribute("href", href);
+    }
+  });
+
+  it("links to the legal pages", () => {
+    render(<Footer />);
+    const nav = within(
+      screen.getByRole("navigation", { name: /informations légales/i }),
+    );
+
+    for (const { slug, shortTitle } of policies) {
+      expect(nav.getByRole("link", { name: shortTitle })).toHaveAttribute(
+        "href",
+        `/legal/${slug}`,
+      );
     }
   });
 

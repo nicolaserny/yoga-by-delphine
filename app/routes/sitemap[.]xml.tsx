@@ -1,6 +1,6 @@
 import { siteUrl } from "~/utils/seo";
 
-// Public pages to index. /sent, /error and the 404 page are noindex and
+// Public pages to index. /sent, /error, /legal/* and the 404 page are noindex and
 // deliberately left out. No <lastmod>: Google only trusts it when it reflects
 // a real content change, which a build date would not.
 export const sitemapPaths = [
