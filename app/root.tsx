@@ -109,7 +109,9 @@ export default function App() {
           }}
         />
       </head>
-      <body className="overflow-x-hidden">
+      {/* clip, not hidden: with hidden, the body becomes a scroll container when
+          an open dialog locks the page, and sticky elements stop sticking. */}
+      <body className="overflow-x-clip">
         <NavigationProgress />
         <Layout>
           <Outlet />

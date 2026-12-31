@@ -1,8 +1,10 @@
 import { format } from "date-fns";
 import { fr } from "date-fns/locale";
 import React from "react";
+import AddToCalendar from "./addToCalendar";
 import BuyButton from "./buyButton";
 import type { YogaProduct, CourseCategory } from "~/models/courses.server";
+import type { ScheduledCourse } from "~/utils/calendar";
 import { getValidCourseDate } from "~/utils/date";
 
 function getBuyButtonLabel(course: YogaProduct) {
@@ -150,12 +152,21 @@ const PinIcon = () => (
   </svg>
 );
 
-const Course: React.FC<{ course: YogaProduct; hideBuy?: boolean }> = ({
+const Course: React.FC<{ course: ScheduledCourse; hideBuy?: boolean }> = ({
   course,
   hideBuy = false,
 }) => {
   const date = getValidCourseDate(course);
   const isSession = course.type === "REGULAR" && date !== null;
+  const addToCalendar =
+    isSession && date && course.calendarEvent ? (
+      <AddToCalendar
+        courseTitle={course.title}
+        date={date}
+        event={course.calendarEvent}
+        labelled={hideBuy}
+      />
+    ) : null;
   const period = isSession ? undefined : formatPeriod(course, date);
 
   return (
@@ -193,19 +204,28 @@ const Course: React.FC<{ course: YogaProduct; hideBuy?: boolean }> = ({
           {course.description}
         </p>
       </div>
+      {hideBuy && addToCalendar && (
+        <div className="col-span-full mt-3 border-t border-gray-100 pt-3 sm:col-auto sm:mt-0 sm:border-0 sm:pt-0 [&_button]:scroll-mt-20">
+          {addToCalendar}
+        </div>
+      )}
       {!hideBuy && (
-        <div className="col-span-full mt-3 flex items-center justify-between gap-4 border-t border-gray-100 pt-3 sm:col-auto sm:mt-0 sm:flex-col sm:items-end sm:border-0 sm:pt-0">
+        // scroll-mt: keeps a focused button clear of the sticky filter bar.
+        <div className="col-span-full mt-3 flex flex-wrap items-center justify-between gap-x-2 gap-y-3 border-t border-gray-100 pt-3 sm:col-auto sm:mt-0 sm:flex-col sm:items-end sm:gap-4 sm:border-0 sm:pt-0 [&_button]:scroll-mt-20">
           <div className="text-gray-1000 text-2xl leading-none font-bold xl:text-3xl">
             {course.price}
             <span className="text-base font-semibold xl:text-xl">&nbsp;€</span>
           </div>
-          <BuyButton
-            shopifyId={course.shopifyId}
-            variant="solid"
-            ariaLabel={`${getBuyButtonLabel(course)} ${course.title}`}
-          >
-            {getBuyButtonLabel(course)}
-          </BuyButton>
+          <div className="flex gap-2">
+            {addToCalendar}
+            <BuyButton
+              shopifyId={course.shopifyId}
+              variant="solid"
+              ariaLabel={`${getBuyButtonLabel(course)} ${course.title}`}
+            >
+              {getBuyButtonLabel(course)}
+            </BuyButton>
+          </div>
         </div>
       )}
     </article>

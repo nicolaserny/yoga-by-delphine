@@ -21,6 +21,7 @@ export default [
 
   // API routes
   route("/api/checkout", "./routes/api.checkout.tsx"),
+  route("/api/calendar/:fileName", "./routes/api.calendar.tsx"),
 
   // Catch-all route for unmatched paths
   route("*", "./routes/$.tsx"),

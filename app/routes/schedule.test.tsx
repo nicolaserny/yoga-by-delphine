@@ -7,6 +7,10 @@ const bookableRegularCoursesCount = coursesFixture.filter(
 ).length;
 
 describe("ScheduleRoute", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("renders the page title", async () => {
     render(<ScheduleRoute />, {
       path: "/schedule",
@@ -85,7 +89,9 @@ describe("ScheduleRoute", () => {
       ) as HTMLElement,
     );
     expect(studio.getByText(/Vinyasa flow dynamique/i)).toBeVisible();
-    expect(studio.queryByRole("button")).toBeNull();
+    expect(
+      studio.queryByRole("button", { name: /réserver|acheter/i }),
+    ).toBeNull();
     expect(studio.queryByText("€", { exact: false })).toBeNull();
     expect(
       studio.getByRole("link", { name: /s'inscrire sur asepgi92\.fr/i }),
@@ -115,6 +121,34 @@ describe("ScheduleRoute", () => {
       studio.getByRole("link", { name: /s'inscrire sur asepgi92\.fr/i }),
     ).toBeVisible();
     expect(studio.getByText(/aucun cours pour le moment/i)).toBeVisible();
+  });
+
+  it("does not offer to add past classes to a calendar", async () => {
+    vi.setSystemTime(new Date("2025-03-16T12:00:00Z"));
+    render(<ScheduleRoute />, {
+      path: "/schedule",
+      loader: () => coursesFixture,
+    });
+    const buttons = await screen.findAllByRole("button", {
+      name: /ajouter à l'agenda/i,
+    });
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]).toHaveTextContent("Ajouter à l'agenda");
+  });
+
+  it("offers to add dated classes to a calendar, not subscriptions", async () => {
+    vi.setSystemTime(new Date("2025-03-01T12:00:00Z"));
+    render(<ScheduleRoute />, {
+      path: "/schedule",
+      loader: () => coursesFixture,
+    });
+    const buttons = await screen.findAllByRole("button", {
+      name: /ajouter à l'agenda/i,
+    });
+    expect(buttons.map((button) => button.getAttribute("aria-label"))).toEqual([
+      "Ajouter à l'agenda : Hatha Yoga, samedi 15 mars à 09h00",
+      "Ajouter à l'agenda : Vinyasa, jeudi 20 mars à 18h30",
+    ]);
   });
 
   it("groups courses by month with the subscription first", async () => {
