@@ -1,5 +1,5 @@
 import AddToCalendar from "./addToCalendar";
-import { render, screen, userEvent } from "~/../test/test-utils";
+import { render, screen, userEvent, waitFor } from "~/../test/test-utils";
 import type { YogaProduct } from "~/models/courses.server";
 import { type CalendarEvent, getCalendarEvent } from "~/utils/calendar";
 
@@ -80,7 +80,8 @@ describe("AddToCalendar", () => {
     const { user, button } = await openMenu();
     await user.keyboard("{Escape}");
     expect(button).toHaveAttribute("aria-expanded", "false");
-    expect(button).toHaveFocus();
+    // The focus comes back once the closing transition is over.
+    await waitFor(() => expect(button).toHaveFocus());
   });
 
   it.each([
