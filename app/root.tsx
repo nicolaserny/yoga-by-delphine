@@ -9,6 +9,7 @@ import {
 } from "react-router";
 import { Layout, NavigationProgress } from "./components";
 import styles from "./tailwind.css?url";
+import { getPlausibleScript } from "./utils/analytics";
 import { getUrl } from "./utils/seo";
 import { getBusinessStructuredData } from "./utils/structuredData";
 
@@ -89,17 +90,7 @@ export default function App() {
         <Links />
         <script
           key="plausible-script"
-          async
-          defer
-          data-domain="yogabydelphine.com"
-          src="https://plausible.io/js/plausible.js"
-        ></script>
-        <script
-          key="plausible-custom-events"
-          dangerouslySetInnerHTML={{
-            __html: `
-        window.plausible = window.plausible || function() { (window.plausible.q = window.plausible.q || []).push(arguments) } `,
-          }}
+          dangerouslySetInnerHTML={{ __html: getPlausibleScript() }}
         />
         <script
           key="schema-markup"
